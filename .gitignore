@@ -3,3 +3,6 @@ data/
 .vercel
 .env
 .DS_Store
+
+.vercel
+.env*

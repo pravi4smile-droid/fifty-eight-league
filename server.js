@@ -4,13 +4,21 @@ import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { AUDIT_MAX, diffData, cleanActor } from './lib/audit.js';
+import { AUDIT_MAX, diffData } from './lib/audit.js';
+import { authConfig, envAllowlist, handleAccess, handleLogin, sessionUser } from './lib/auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'thuruppu-data.json');
 const AUDIT_FILE = path.join(DATA_DIR, 'audit.json');
+const ACCESS_FILE = path.join(DATA_DIR, 'access.json');
+
+// Access requests + people approved in the app (a private blob in production).
+const accessStore = {
+    async read() { try { return JSON.parse(fs.readFileSync(ACCESS_FILE, 'utf8')); } catch (e) { return null; } },
+    async write(doc) { fs.writeFileSync(ACCESS_FILE, JSON.stringify(doc, null, 2)); }
+};
 
 // Load a local .env file (git-ignored) for dev credentials — no secrets in code.
 const ENV_FILE = path.join(__dirname, '.env');
@@ -21,13 +29,10 @@ if (fs.existsSync(ENV_FILE)) {
     }
 }
 
-const AUTH_USER = process.env.AUTH_USER;
-const AUTH_PASS = process.env.AUTH_PASS;
-if (!AUTH_USER || !AUTH_PASS) {
-    console.error('Missing AUTH_USER / AUTH_PASS. Copy .env.example to .env and set them.');
+if (authConfig().error) {
+    console.error(authConfig().error + '. Copy .env.example to .env and set them.');
     process.exit(1);
 }
-const TOKEN = Buffer.from(AUTH_USER + ':' + AUTH_PASS).toString('base64');
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -67,21 +72,29 @@ function json(res, code, obj) {
     res.end(JSON.stringify(obj));
 }
 
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const MIME = {
+    '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+    '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json'
+};
 
 const server = http.createServer(async (req, res) => {
     const url = req.url.split('?')[0];
 
-    if (url === '/api/login' && req.method === 'POST') {
-        const body = await readBody(req);
-        if (body && body.username === AUTH_USER && body.password === AUTH_PASS) {
-            return json(res, 200, { ok: true, token: TOKEN });
-        }
-        return json(res, 401, { ok: false, error: 'Wrong username or password' });
+    if (url === '/api/login') {
+        const body = req.method === 'POST' ? await readBody(req) : null;
+        const [status, out] = await handleLogin(req.method, body, accessStore);
+        return json(res, status, out);
+    }
+
+    if (url === '/api/access') {
+        const body = req.method === 'POST' ? await readBody(req) : null;
+        const [status, out] = await handleAccess(req.method, body, req, accessStore);
+        return json(res, status, out);
     }
 
     if (url === '/api/data') {
-        if (req.headers['x-auth-token'] !== TOKEN) return json(res, 401, { ok: false, error: 'unauthorized' });
+        const user = await sessionUser(req, accessStore);
+        if (!user) return json(res, 401, { ok: false, error: 'unauthorized' });
         if (req.method === 'GET') {
             if (/[?&]audit=1(&|$)/.test(req.url)) return json(res, 200, { entries: readAudit() });
             return json(res, 200, readData());
@@ -91,7 +104,7 @@ const server = http.createServer(async (req, res) => {
             if (!data) return json(res, 400, { ok: false, error: 'invalid body' });
             const before = readData();
             fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
-            appendAudit(before, data, cleanActor(req.headers['x-actor']));
+            appendAudit(before, data, user.name);
             return json(res, 200, { ok: true, savedAt: new Date().toISOString() });
         }
         return json(res, 405, { ok: false });
@@ -109,5 +122,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
     console.log('Thuruppu Tracker (local dev) at http://localhost:' + PORT);
-    console.log('Login: ' + AUTH_USER + ' / ' + AUTH_PASS);
+    console.log('Sign in with Google — ' + envAllowlist().size + ' emails in ALLOWED_EMAILS');
 });

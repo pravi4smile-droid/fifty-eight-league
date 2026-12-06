@@ -1,18 +1,17 @@
-// /api/login — POST { username, password } -> { ok, token }
-// Credentials come from AUTH_USER / AUTH_PASS environment variables (no defaults).
-export default function handler(req, res) {
-    if (req.method !== 'POST') return res.status(405).json({ ok: false });
+// /api/login — Sign in with Google.
+//   GET            -> { ok, clientId }   (the client ID the sign-in button needs)
+//   POST { credential } -> { ok, token, name, email }
+// Only allowed emails get a session; others can request access. See lib/auth.js.
+import { handleLogin } from '../lib/auth.js';
+import { accessStore } from '../lib/access-blob.js';
 
-    const user = process.env.AUTH_USER;
-    const pass = process.env.AUTH_PASS;
-    if (!user || !pass) {
-        return res.status(500).json({ ok: false, error: 'AUTH_USER / AUTH_PASS not configured' });
+export default async function handler(req, res) {
+    let body = req.body;
+    if (typeof body === 'string') { try { body = JSON.parse(body); } catch (_) { body = null; } }
+    try {
+        const [status, out] = await handleLogin(req.method, body, accessStore);
+        res.status(status).json(out);
+    } catch (e) {
+        res.status(500).json({ ok: false, error: e.message });
     }
-
-    const { username, password } = req.body || {};
-    if (username === user && password === pass) {
-        const token = Buffer.from(user + ':' + pass).toString('base64');
-        return res.status(200).json({ ok: true, token });
-    }
-    res.status(401).json({ ok: false, error: 'Wrong username or password' });
 }

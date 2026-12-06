@@ -5,7 +5,7 @@ roster with dropdown seat assignment, round-table view with team colours, team &
 thani bid scoring, automatic 6-6 round resets, end-of-week points tally, and a
 per-player season leaderboard.
 
-Login protected. When deployed and online, **every change is saved to a private
+Sign in with Google — only emails on the league list get in. When deployed and online, **every change is saved to a private
 Vercel Blob store** and shared across all your friends' devices (it survives
 refreshes and redeploys). If the server can't be reached it falls back to the
 browser's local storage and syncs up when it's back online — the header badge
@@ -13,7 +13,11 @@ shows which state you're in.
 
 ## Using the app
 
-Five tabs along the bottom:
+The header shows who's signed in. The layout adapts to the screen: a bottom
+dock on phones (slimmer when the phone is on its side), a wider column on
+tablets, and a top nav with two-column cards on laptops and desktops.
+
+Tabs:
 
 - **New game** — pick how many are playing, assign seats (alternate seats =
   alternate teams), enter the bid, and save each game. Team scores auto-reset to
@@ -80,11 +84,9 @@ The log is built **on the server**, by diffing each save against what was
 already stored. Nothing in the app can skip it, and it covers changes made on
 anyone's phone, not just yours. The last 500 entries are kept.
 
-Because everyone shares one login, the server can't tell the devices apart on
-its own, so each device says who it is: the app asks for a name the first time
-you sign in and sends it with every save. Change it any time on the **Data**
-tab. It's on the honour system — good for *"who edited week 7?"*, not an
-identity check.
+Each person signs in with their own Google account, and the server takes the
+name for each change from that sign-in (the roster name next to their email in
+`ALLOWED_EMAILS`), so History shows who really made it.
 
 ## Deploy to Vercel (one time, ~5 minutes)
 
@@ -94,7 +96,7 @@ identity check.
 4. Open the project → **Storage** tab → **Create Database → Blob** → set access to
    **Private** → create the store and **Connect** it to this project
    (this auto-adds the `BLOB_READ_WRITE_TOKEN` environment variable)
-5. Add the login credentials (see below), then **Deployments → Redeploy** the
+5. Set up Google sign-in (see below), then **Deployments → Redeploy** the
    latest deployment so the new env vars take effect
 6. Done. Open your Vercel URL and sign in.
 
@@ -102,18 +104,48 @@ identity check.
 > SDK's `get()` and never exposes a public URL. A store's access mode is fixed at
 > creation, so choose Private when you create it.
 
-### Login
+### Sign in with Google
 
-Credentials are **required environment variables** — there are no hardcoded
-defaults in the code. In Vercel → Settings → Environment Variables, add
-`AUTH_USER` and `AUTH_PASS`, then redeploy. Without them the login/data APIs
-return a 500 "not configured" error.
+1. **Google Cloud Console** (https://console.cloud.google.com) → create a project
+   → **APIs & Services → OAuth consent screen**: User type **External**, fill in
+   the app name and your email, and **Publish** it (in Testing mode only listed
+   test users can sign in).
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID** →
+   type **Web application**. Under **Authorised JavaScript origins** add
+   `https://fifty-eight-league.vercel.app` and `http://localhost:3000`
+   (no redirect URIs needed). Copy the **Client ID**.
+3. In Vercel → Settings → Environment Variables add:
+   - `GOOGLE_CLIENT_ID` — the client ID from step 2
+   - `SESSION_SECRET` — a long random string
+     (`node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`)
+   - `ALLOWED_EMAILS` — `anand@gmail.com=Anand, bobby@gmail.com=Bobby R, …`
+4. Redeploy.
+
+### Letting friends in
+
+Friends open the app and **Sign in with Google**. If they're not on the list
+yet, they enter their league name and tap **Request access**. The organiser
+sees a "wants to join" banner on the home page (and a red dot on their header
+chip), then approves or declines on the **Data → Members** card, picking which
+roster name the person's changes show under. Approved people can sign in
+straight away; tap × on someone to remove their access.
+
+- The organiser is the first email in `ALLOWED_EMAILS`, or whoever is listed in
+  the optional `ADMIN_EMAILS` (comma separated).
+- `ALLOWED_EMAILS` is the fixed list (at minimum, the organiser). People
+  approved in the app are stored in a private `access.json` blob
+  (`data/access.json` locally).
+- Without `GOOGLE_CLIENT_ID`, `SESSION_SECRET` and `ALLOWED_EMAILS` the APIs
+  return a 500 "Not configured" error.
+
+> Google blocks sign-in inside some in-app browsers (WhatsApp, Instagram…). If
+> the button errors there, open the link in Safari or Chrome.
 
 ## Auto-deploy
 
 Vercel's built-in Git integration deploys automatically on every push to `main`
 once the repo is imported. No GitHub Actions workflow is needed. App secrets
-(`AUTH_USER`, `AUTH_PASS`, `BLOB_READ_WRITE_TOKEN`) live in Vercel's Environment
+(`GOOGLE_CLIENT_ID`, `SESSION_SECRET`, `ALLOWED_EMAILS`, `BLOB_READ_WRITE_TOKEN`) live in Vercel's Environment
 Variables, never in the repo.
 
 ## Push to GitHub
@@ -127,7 +159,7 @@ git push
 ## Run locally
 
 ```bash
-cp .env.example .env    # then edit AUTH_USER / AUTH_PASS
+cp .env.example .env    # then set GOOGLE_CLIENT_ID, SESSION_SECRET, ALLOWED_EMAILS
 node server.js          # no npm install needed for local dev
 ```
 
@@ -150,6 +182,7 @@ file:
 - `roster.json` — the player names
 - `season.json` — an index that references each week (`{ id, week, date, key, hash }`)
 - `weeks/week-<id>.json` — one blob per game week
+- `access.json` — access requests and people approved in the app
 - `audit.json` — the change history (`{ at, actor, action, lines }`), read back
   with `GET /api/data?audit=1`
 
@@ -160,6 +193,24 @@ weeks that were removed. Data from the older single-blob format
 (`thuruppu-data.json`) is migrated automatically on first save.
 
 Export/Import JSON from the Data tab any time for an extra backup.
+
+## Styling
+
+All styles live in **`styles.css`** (no `<style>` blocks or inline colours in
+`index.html`). It opens with the design tokens, and everything else reads them:
+
+- **Colours** — every colour is a token in the light/dark theme blocks. Roles:
+  jade (`--btn-*`, `--primary`, `--select-*`) for actions and selection, gold
+  (`--gold`, `--medal-*`, `--kasavu-*`) for winners only, blue/red for Team 1 /
+  Team 2, green/red for points gained/lost, ink (`--text`, `--muted`) for the rest.
+  Don't use a raw hex/rgb value outside the token section.
+- **Fonts** — `--font` (Plus Jakarta Sans) for text, `--display` (Bricolage
+  Grotesque) for headings and scores, `--mono` for raw data; sizes come from the
+  type scale `--fs-4xs` … `--fs-3xl`.
+- **Controls** — buttons, pickers and inputs share `--r-control` /
+  `--r-control-sm` / `--r-pill`, `--control-hover`, `--select-*` and `--focus-ring`.
+  Button tiers: `.btn` (primary, solid jade), `.btn.subtle` (outline),
+  `.btn.ghost` (text), `.btn.danger` (red outline).
 
 ## Scoring rules
 

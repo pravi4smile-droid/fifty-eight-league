@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22977a"/>
+      <stop offset=".55" stop-color="#0d5c47"/>
+      <stop offset="1" stop-color="#062e24"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2=".7" y2=".7">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f3ead4"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd25a"/>
+      <stop offset="1" stop-color="#d9a012"/>
+    </linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#021a12" flood-opacity=".38"/>
+    </filter>
+  <pattern id="weave" width="14" height="40" patternUnits="userSpaceOnUse"><rect width="14" height="40" fill="#f7d77a"/><rect x="6" width="3" height="40" fill="#c4910f"/></pattern></defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  
+  <g><rect y="470" width="512" height="42" fill="url(#weave)"/><rect y="470" width="512" height="3" fill="#8a5f05" opacity=".5"/></g>
+  <g transform="translate(35.84 35.84) scale(0.86)">
+    <!-- back card -->
+    <g transform="rotate(-14 256 300)" filter="url(#sh)">
+      <rect x="146" y="104" width="196" height="276" rx="26" fill="#efe4c8"/>
+      <rect x="162" y="120" width="164" height="244" rx="16" fill="none" stroke="#0d5c47" stroke-opacity=".35" stroke-width="6"/>
+      <path d="M50 4C50 4 8 38 8 61c0 17 19 26 36 13-2 10-6 18-15 22h42c-9-4-13-12-15-22 17 13 36 4 36-13C92 38 50 4 50 4z" transform="translate(212 196) scale(.64)" fill="#0d5c47" fill-opacity=".30"/>
+    </g>
+    <!-- front card -->
+    <g transform="rotate(9 256 300)" filter="url(#sh)">
+      <rect x="178" y="118" width="208" height="290" rx="28" fill="url(#card)"/>
+      <path d="M50 4C50 4 8 38 8 61c0 17 19 26 36 13-2 10-6 18-15 22h42c-9-4-13-12-15-22 17 13 36 4 36-13C92 38 50 4 50 4z" transform="translate(196 138) scale(.36)" fill="url(#gold)"/>
+      <path d="M50 4C50 4 8 38 8 61c0 17 19 26 36 13-2 10-6 18-15 22h42c-9-4-13-12-15-22 17 13 36 4 36-13C92 38 50 4 50 4z" transform="translate(368 388) rotate(180) scale(.36)" fill="url(#gold)"/>
+      <text x="282" y="304" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',Arial,Helvetica,sans-serif"
+            font-weight="900" font-size="118" letter-spacing="-6" fill="#0d5c47">56</text>
+    </g>
+  </g>
+</svg>

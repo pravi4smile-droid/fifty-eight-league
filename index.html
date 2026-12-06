@@ -3,21 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#e8edf8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#070b16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0d5c47" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#04201a" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="56 League">
 <meta name="description" content="Fifty Six League — Thuruppu weekly score tracker">
 <title>Fifty Six League</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f8ff0'/%3E%3Cstop offset='1' stop-color='%232b4d8f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='29' font-weight='700' fill='%23fff' text-anchor='middle'%3E56%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <!-- Plus Jakarta Sans (variable 400-800) is the single typeface for the whole
      app - body, headings and figures alike. It degrades to the system stack if
      the CDN is unreachable (the app is usable offline), so it isn't load-bearing. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
 <script>
 /* Resolve the theme before first paint so there is no flash. */
 (function () {
@@ -29,1024 +32,43 @@
     document.documentElement.dataset.themePref = pref;
 })();
 </script>
-<style>
-/* ============================================================
-   Fifty Six League — Liquid Glass theme
-   Translucent layered surfaces over a soft colour field, with
-   specular top edges and an angular sheen on every panel.
-   ============================================================ */
-:root {
-    --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    /* Scores, ranks and tallies use the same family — the token stays so the
-       numeric role keeps one place to control tracking and figure style. */
-    --num: var(--font);
-    --maxw: 640px;
-    --r-2xl: 28px; --r-xl: 24px; --r-lg: 20px; --r: 15px; --r-sm: 11px;
-    --tap: 44px;
-    --ease: cubic-bezier(.2,.7,.3,1);
-    --blur: 22px;
-    --sat: 175%;
-}
-:root[data-theme="light"] {
-    color-scheme: light;
-    --bg: #e9eef8;
-    --blob-1: #7ba9f0; --blob-2: #b9a2f2; --blob-3: #7fd6c2;
-    --text: #0d1526; --text-2: #33415a; --muted: #67748c;
-
-    --glass: rgba(255,255,255,.60);
-    --glass-2: rgba(255,255,255,.42);
-    --glass-solid: #fbfcfe;
-    --edge: rgba(255,255,255,.85);
-    --hair: rgba(13,21,38,.09);
-    --spec: rgba(255,255,255,.92);
-    --sheen: rgba(255,255,255,.34);
-    --field: rgba(255,255,255,.55);
-    --field-on: rgba(255,255,255,.92);
-
-    --primary: #21518f; --strong: #2b62ab; --strong-2: #4a90e2; --strong-fg: #fff;
-    --blue: #2f6fdb; --red: #e0405f; --green: #17a05c; --accent: #dd8412;
-    --violet: #7043d6; --gold: #d9a012;
-    --tint-blue: rgba(47,111,219,.13); --tint-red: rgba(224,64,95,.13);
-    --tint-green: rgba(23,160,92,.14); --tint-amber: rgba(221,132,18,.15);
-    --tint-violet: rgba(112,67,214,.13); --tint-neutral: rgba(13,21,38,.055);
-    --on-blue: #1d4ed8; --on-red: #c02c49; --on-green: #10794a;
-    --on-amber: #a45f0a; --on-violet: #5b32b8;
-    --sorted-bg: rgba(47,111,219,.08);
-
-    /* Text/icons that sit on a saturated fill, and the gloss highlight on it. */
-    --on-accent: #ffffff;
-    --gloss: rgba(255,255,255,.34);
-    --gloss-strong: rgba(255,255,255,.55);
-    --lighten: #ffffff;   /* the pole colour gradients mix toward */
-
-    /* Header (always a saturated gradient, so its glass is white-tinted). */
-    --hdr-1: #1d3f75; --hdr-2: #2f6bb5; --hdr-3: #57a0e0; --hdr-fg: #ffffff;
-    --hdr-glass: rgba(255,255,255,.16); --hdr-glass-2: rgba(255,255,255,.38);
-    --hdr-edge: rgba(255,255,255,.28); --hdr-spec: rgba(255,255,255,.45);
-    --hdr-sheen: rgba(255,255,255,.26);
-
-    /* Medals: podium plinths, rank pills and chart discs all read from these. */
-    --medal-1a: #ffe89a; --medal-1b: #d99f0d; --medal-1ink: #5f4204; --medal-1flat: #e8b60d;
-    --medal-2a: #f0f3f8; --medal-2b: #b3bdca; --medal-2ink: #414b58; --medal-2flat: #c2cbd8;
-    --medal-3a: #f6cda3; --medal-3b: #c9884f; --medal-3ink: #5b330d; --medal-3flat: #cd8f56;
-    --medal-ring: rgba(255,255,255,.65);
-
-    /* Cast shadows, split out so dark mode can go deeper. */
-    --sh-cast: rgba(13,21,38,.20);
-    --sh-cast-soft: rgba(13,21,38,.14);
-    --sh-col: rgba(13,21,38,.30);
-    --sh-inset: rgba(13,21,38,.05);
-    --sh-sm: 0 1px 2px rgba(13,21,38,.05), 0 4px 14px rgba(13,21,38,.06);
-    --sh-md: 0 8px 28px rgba(13,21,38,.10), 0 2px 8px rgba(13,21,38,.05);
-    --sh-lg: 0 20px 52px rgba(13,21,38,.18), 0 4px 12px rgba(13,21,38,.08);
-    --scrim: rgba(13,21,38,.4);
-
-    /* Chart surfaces + the categorical series palette read by the SVG builders. */
-    --chart-plot: rgba(255,255,255,.5); --chart-stripe: #0d1526; --chart-stripe-op: .04;
-    --chart-dot-ring: #ffffff; --chart-shadow: #0b1220;
-    --chart-pos: #17a05c; --chart-neg: #e0405f;
-    --c-mute: #c2c6cc; --c-pill-mute: #6b7280; --chart-pill-ink: #ffffff;
-    --c1: #2a78d6; --c2: #1baf7a; --c3: #eda100; --c4: #008300;
-    --c5: #4a3aa7; --c6: #e34948; --c7: #e87ba4; --c8: #eb6834;
-
-    /* Avatar gradient stops (hue comes from the player's name). */
-    --avi-s1: 62%; --avi-l1: 56%; --avi-s2: 60%; --avi-l2: 44%;
-}
-:root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #070b16;
-    --blob-1: #23508f; --blob-2: #4b2f86; --blob-3: #16564c;
-    --text: #eaeffa; --text-2: #c3cde0; --muted: #8d9ab4;
-
-    --glass: rgba(30,38,60,.56);
-    --glass-2: rgba(30,38,60,.38);
-    --glass-solid: #151c2f;
-    --edge: rgba(255,255,255,.13);
-    --hair: rgba(255,255,255,.09);
-    --spec: rgba(255,255,255,.22);
-    --sheen: rgba(255,255,255,.07);
-    --field: rgba(255,255,255,.06);
-    --field-on: rgba(255,255,255,.11);
-
-    --primary: #8fbcff; --strong: #2d63aa; --strong-2: #4d95e8; --strong-fg: #fff;
-    --blue: #5fa2fb; --red: #fb6f8c; --green: #43d68a; --accent: #f5ae30;
-    --violet: #a98cfa; --gold: #f5c542;
-    --tint-blue: rgba(95,162,251,.17); --tint-red: rgba(251,111,140,.16);
-    --tint-green: rgba(67,214,138,.15); --tint-amber: rgba(245,174,48,.16);
-    --tint-violet: rgba(169,140,250,.16); --tint-neutral: rgba(255,255,255,.07);
-    --on-blue: #9cc6ff; --on-red: #ffa2b3; --on-green: #85e9b4;
-    --on-amber: #ffcd6f; --on-violet: #c9b2ff;
-    --sorted-bg: rgba(95,162,251,.11);
-
-    --on-accent: #ffffff;
-    --gloss: rgba(255,255,255,.20);
-    --gloss-strong: rgba(255,255,255,.28);
-    --lighten: #ffffff;
-
-    --hdr-1: #14264a; --hdr-2: #1f4a86; --hdr-3: #2e6cb0; --hdr-fg: #ffffff;
-    --hdr-glass: rgba(255,255,255,.12); --hdr-glass-2: rgba(255,255,255,.26);
-    --hdr-edge: rgba(255,255,255,.20); --hdr-spec: rgba(255,255,255,.30);
-    --hdr-sheen: rgba(255,255,255,.16);
-
-    --medal-1a: #f5d572; --medal-1b: #b8830a; --medal-1ink: #3a2802; --medal-1flat: #e0ae1c;
-    --medal-2a: #d5dce7; --medal-2b: #8d97a6; --medal-2ink: #23292f; --medal-2flat: #b6c0cd;
-    --medal-3a: #e2b184; --medal-3b: #a56c3a; --medal-3ink: #331904; --medal-3flat: #c08150;
-    --medal-ring: rgba(255,255,255,.45);
-
-    --sh-cast: rgba(0,0,0,.5);
-    --sh-cast-soft: rgba(0,0,0,.4);
-    --sh-col: rgba(0,0,0,.6);
-    --sh-inset: rgba(0,0,0,.25);
-    --sh-sm: 0 1px 2px rgba(0,0,0,.45);
-    --sh-md: 0 10px 30px rgba(0,0,0,.5);
-    --sh-lg: 0 22px 56px rgba(0,0,0,.62);
-    --scrim: rgba(0,0,0,.6);
-
-    --chart-plot: rgba(255,255,255,.045); --chart-stripe: #ffffff; --chart-stripe-op: .05;
-    --chart-dot-ring: #151c2f; --chart-shadow: #000000;
-    --chart-pos: #43d68a; --chart-neg: #fb6f8c;
-    --c-mute: #5c6780; --c-pill-mute: #9aa5bd; --chart-pill-ink: #0b1020;
-    --c1: #5fa2fb; --c2: #3ed99b; --c3: #f5c542; --c4: #4cc76a;
-    --c5: #9b8cf5; --c6: #fb7185; --c7: #f79ac4; --c8: #fb9a5f;
-
-    --avi-s1: 58%; --avi-l1: 52%; --avi-s2: 56%; --avi-l2: 38%;
-}
-
-/* ============================================================
-   Base + the colour field the glass refracts
-   ============================================================ */
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-    font-family: var(--font);
-    background: var(--bg);
-    margin: 0; color: var(--text);
-    font-size: 15px; line-height: 1.45; letter-spacing: -.01em;
-    /* Jakarta ships these on by default; contextual alternates are the only
-       ones worth keeping for UI text. */
-    font-feature-settings: 'calt' 1;
-    padding-bottom: calc(104px + env(safe-area-inset-bottom));
-    overscroll-behavior-y: none;
-    -webkit-font-smoothing: antialiased;
-    position: relative;
-}
-/* Soft colour blooms sit behind everything so the glass has something to pick up. */
-body::before {
-    content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none;
-    background:
-        radial-gradient(38vmax 30vmax at 12% -4%, var(--blob-1), transparent 62%),
-        radial-gradient(34vmax 28vmax at 96% 12%, var(--blob-2), transparent 60%),
-        radial-gradient(40vmax 32vmax at 46% 104%, var(--blob-3), transparent 62%);
-    opacity: .40; filter: blur(28px);
-}
-:root[data-theme="dark"] body::before { opacity: .55; }
-
-.container {
-    max-width: var(--maxw); margin: 0 auto;
-    padding: 0 max(12px, env(safe-area-inset-left)) 12px max(12px, env(safe-area-inset-right));
-}
-::selection { background: var(--tint-blue); }
-
-/* Headings: one family throughout, separated from body copy by weight and
-   tighter tracking rather than by a second typeface. */
-h1, h2, h3, .brand-text h1, .card h3, .login-box h2, .podium-title, .week-head .wk-no {
-    font-family: var(--font);
-    font-optical-sizing: auto;
-}
-h1, h2, h3 { letter-spacing: -.02em; }
-
-/* Every numeric surface gets even-width digits so columns and scores don't
-   shift as the values change. */
-.avi, .lb-rank, .lb-pts, .pod .ppts, .pod .plinth, .stat-tile .sv,
-.matchup .team .tscore, .wk-chip, .lb-table td, .lb-table th, .past-pts,
-.tally-row input, .login-box .logo, .brand-mark {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum' 1;
-}
-
-/* Shared glass recipe: translucent fill, hairline edge, specular top,
-   and an angular sheen across the upper-left shoulder. */
-.glass {
-    position: relative;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
-    backdrop-filter: blur(var(--blur)) saturate(var(--sat));
-    border: 1px solid var(--edge);
-    box-shadow: var(--sh-md), inset 0 1px 0 var(--spec), inset 0 -1px 0 var(--hair);
-}
-.glass::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(148deg, var(--sheen) 0%, transparent 38%, transparent 72%, var(--sheen) 100%);
-    opacity: .8;
-}
-.glass > * { position: relative; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass { background: var(--glass-solid); }
-}
-
-/* ============================================================
-   Header
-   ============================================================ */
-.hero {
-    position: relative; overflow: hidden;
-    margin: 0 0 14px; padding: calc(11px + env(safe-area-inset-top)) 12px 13px;
-    border-radius: 0 0 var(--r-2xl) var(--r-2xl);
-    background: linear-gradient(142deg, var(--hdr-1), var(--hdr-2) 52%, var(--hdr-3));
-    color: var(--hdr-fg); box-shadow: var(--sh-md);
-}
-/* Angular specular sweep across the header glass. */
-.hero::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background:
-        linear-gradient(112deg, var(--hdr-sheen) 0%, transparent 48%),
-        radial-gradient(240px 130px at 92% -30%, var(--hdr-spec), transparent 70%);
-}
-.hero-inner {
-    position: relative; z-index: 1;
-    max-width: var(--maxw); margin: 0 auto;
-    padding: 0 max(4px, env(safe-area-inset-left)) 0 max(4px, env(safe-area-inset-right));
-}
-.hero-top { display: flex; align-items: center; gap: 11px; }
-.brand-mark {
-    width: 40px; height: 40px; flex-shrink: 0; border-radius: 14px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--num); font-weight: 800; font-size: 17px; letter-spacing: -.6px;
-    background: linear-gradient(155deg, var(--hdr-glass-2), transparent);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    border: 1px solid var(--hdr-edge);
-    box-shadow: inset 0 1px 0 var(--hdr-spec), 0 4px 12px var(--sh-cast-soft);
-}
-.brand-text { min-width: 0; flex: 1; }
-.brand-text h1 {
-    margin: 0; font-size: 18.5px; font-weight: 800; letter-spacing: -.4px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.brand-text p { margin: 1px 0 0; font-size: 11.5px; opacity: .74; font-weight: 500; }
-.hero-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.icon-btn {
-    width: 38px; height: 38px; border-radius: 13px; flex-shrink: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-    background: var(--hdr-glass); border: 1px solid var(--hdr-edge);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    color: var(--hdr-fg); cursor: pointer;
-    box-shadow: inset 0 1px 0 var(--hdr-spec);
-    transition: transform .16s var(--ease), background .2s;
-}
-.icon-btn:active { transform: scale(.9); background: var(--hdr-glass-2); }
-
-/* ============================================================
-   Floating glass tab dock
-   ============================================================ */
-.tabbar {
-    position: fixed; z-index: 100;
-    left: 50%; transform: translateX(-50%);
-    bottom: calc(11px + env(safe-area-inset-bottom));
-    width: min(calc(100% - 22px), 560px);
-    display: flex; gap: 3px; padding: 7px;
-    border-radius: var(--r-2xl);
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(30px) saturate(200%);
-    backdrop-filter: blur(30px) saturate(200%);
-    border: 1px solid var(--edge);
-    box-shadow: var(--sh-lg), inset 0 1px 0 var(--spec);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .tabbar { background: var(--glass-solid); }
-}
-.tabbar button {
-    position: relative; flex: 1; min-height: var(--tap);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    background: none; border: none; border-radius: var(--r-lg);
-    padding: 7px 2px; font-family: inherit;
-    font-size: 10.5px; font-weight: 700; letter-spacing: .1px;
-    color: var(--muted); cursor: pointer;
-    transition: color .22s, background .22s, transform .16s var(--ease);
-}
-.tabbar button .i { width: 21px; height: 21px; vertical-align: 0; transition: transform .26s var(--ease); }
-.tabbar button:active { transform: scale(.94); }
-.tabbar button.active {
-    color: var(--strong-fg);
-    background: linear-gradient(150deg, var(--strong-2), var(--strong));
-    box-shadow: 0 4px 14px color-mix(in srgb, var(--strong-2) 42%, transparent), inset 0 1px 0 var(--gloss);
-}
-.tabbar button.active .i { transform: translateY(-1px) scale(1.06); }
-
-/* ============================================================
-   Cards & typography
-   ============================================================ */
-.card {
-    position: relative;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
-    backdrop-filter: blur(var(--blur)) saturate(var(--sat));
-    border: 1px solid var(--edge);
-    border-radius: var(--r-xl); padding: 17px; margin-bottom: 12px;
-    box-shadow: var(--sh-md), inset 0 1px 0 var(--spec);
-}
-.card::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(148deg, var(--sheen) 0%, transparent 40%);
-}
-.card > * { position: relative; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .card { background: var(--glass-solid); }
-}
-.card h3 {
-    display: flex; align-items: center; gap: 9px;
-    margin: 0 0 13px; font-size: 15.5px; font-weight: 800; letter-spacing: -.25px; color: var(--text);
-}
-/* Angular accent notch instead of a plain bar. */
-.card h3::before {
-    content: ''; width: 5px; height: 17px; flex-shrink: 0;
-    background: linear-gradient(180deg, var(--strong-2), var(--strong));
-    clip-path: polygon(0 0, 100% 12%, 100% 100%, 0 88%);
-    border-radius: 2px;
-}
-.card h3 .i { color: var(--strong-2); }
-label {
-    display: block; font-size: 11px; font-weight: 700; margin-bottom: 6px;
-    color: var(--muted); text-transform: uppercase; letter-spacing: .5px;
-}
-.meta { font-size: 12.5px; color: var(--muted); }
-.hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
-.empty { text-align: center; padding: 30px 16px; color: var(--muted); }
-.empty .big { margin-bottom: 12px; }
-.empty .big .i { width: 46px; height: 46px; color: var(--strong-2); opacity: .55; }
-
-.tab-panel { animation: riseIn .36s var(--ease) both; }
-@keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-
-/* ============================================================
-   Icons
-   ============================================================ */
-.i { width: 20px; height: 20px; flex-shrink: 0; display: inline-block; vertical-align: -4px; }
-.i-xs { width: 14px; height: 14px; vertical-align: -2px; }
-.i-sm { width: 16px; height: 16px; vertical-align: -3px; }
-.i-lg { width: 24px; height: 24px; vertical-align: -5px; }
-.i-king { color: var(--gold); }
-.i-joker { color: var(--violet); }
-.i-cross { color: var(--red); }
-.i-stack { position: relative; display: inline-block; width: 20px; height: 20px; vertical-align: -4px; flex-shrink: 0; }
-.i-stack.i-sm { width: 16px; height: 16px; vertical-align: -3px; }
-.i-stack .i { position: absolute; inset: 0; width: 100%; height: 100%; vertical-align: 0; }
-
-/* ============================================================
-   Form controls
-   ============================================================ */
-input, select, textarea {
-    width: 100%; padding: 12px; font-family: inherit;
-    border: 1px solid var(--hair); border-radius: var(--r);
-    font-size: 16px; /* 16px keeps iOS from zooming on focus */
-    background: var(--field); color: var(--text);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    box-shadow: inset 0 1px 2px var(--sh-inset);
-    transition: border-color .18s, background .18s, box-shadow .18s;
-}
-input::placeholder, textarea::placeholder { color: var(--muted); opacity: .85; }
-input:focus, select:focus, textarea:focus {
-    outline: none; border-color: var(--strong-2); background: var(--field-on);
-    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--strong-2) 20%, transparent);
-}
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-.seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.seg2 button {
-    min-height: 42px; padding: 10px 4px; font-family: inherit;
-    border: 1px solid var(--hair); border-radius: var(--r);
-    background: var(--field); color: var(--muted);
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-    font-weight: 700; font-size: 13.5px; cursor: pointer;
-    box-shadow: inset 0 1px 0 var(--spec);
-    transition: all .18s var(--ease);
-}
-.seg2 button:active { transform: scale(.97); }
-.seg2 button.on-t1 { background: linear-gradient(150deg, color-mix(in srgb, var(--blue) 88%, var(--lighten)), var(--blue)); color: var(--on-accent); border-color: transparent; box-shadow: 0 4px 13px color-mix(in srgb, var(--blue) 42%, transparent), inset 0 1px 0 var(--gloss); }
-.seg2 button.on-t2 { background: linear-gradient(150deg, color-mix(in srgb, var(--red) 88%, var(--lighten)), var(--red)); color: var(--on-accent); border-color: transparent; box-shadow: 0 4px 13px color-mix(in srgb, var(--red) 42%, transparent), inset 0 1px 0 var(--gloss); }
-.seg2 button.on-made { background: linear-gradient(150deg, color-mix(in srgb, var(--green) 88%, var(--lighten)), var(--green)); color: var(--on-accent); border-color: transparent; }
-.seg2 button.on-lost { background: linear-gradient(150deg, color-mix(in srgb, var(--red) 88%, var(--lighten)), var(--red)); color: var(--on-accent); border-color: transparent; }
-
-.btn {
-    position: relative; overflow: hidden;
-    width: 100%; min-height: var(--tap); padding: 13px 16px; font-family: inherit;
-    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-    border: 1px solid transparent; border-radius: var(--r-lg);
-    background: linear-gradient(150deg, var(--strong-2), var(--strong));
-    color: var(--strong-fg); font-size: 15px; font-weight: 800; letter-spacing: .1px;
-    cursor: pointer;
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--strong) 34%, transparent), inset 0 1px 0 var(--gloss);
-    transition: transform .15s var(--ease), box-shadow .2s, filter .2s;
-}
-/* Angular specular streak across the button face. */
-.btn::after {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(112deg, var(--gloss-strong) 0%, transparent 52%);
-}
-.btn:active { transform: scale(.975); filter: brightness(1.07); }
-.btn .i { position: relative; }
-.btn.green { background: linear-gradient(150deg, color-mix(in srgb, var(--green) 80%, var(--lighten)), color-mix(in srgb, var(--green) 78%, var(--chart-shadow))); box-shadow: 0 6px 18px color-mix(in srgb, var(--green) 34%, transparent), inset 0 1px 0 var(--gloss); }
-.btn.blue { background: linear-gradient(150deg, color-mix(in srgb, var(--blue) 80%, var(--lighten)), color-mix(in srgb, var(--blue) 74%, var(--chart-shadow))); box-shadow: 0 6px 18px color-mix(in srgb, var(--blue) 34%, transparent), inset 0 1px 0 var(--gloss); }
-.btn.danger { background: linear-gradient(150deg, color-mix(in srgb, var(--red) 82%, var(--lighten)), color-mix(in srgb, var(--red) 76%, var(--chart-shadow))); box-shadow: 0 6px 18px color-mix(in srgb, var(--red) 34%, transparent), inset 0 1px 0 var(--gloss); }
-.btn.subtle {
-    background: var(--field); color: var(--primary);
-    border: 1px solid var(--hair);
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-    box-shadow: inset 0 1px 0 var(--spec);
-}
-.btn.subtle::after { background: linear-gradient(112deg, var(--sheen) 0%, transparent 46%); }
-.btn.small { width: auto; min-height: 34px; padding: 7px 13px; font-size: 12px; gap: 6px; border-radius: var(--r-sm); }
-/* Side-by-side buttons get tighter metrics so their labels stay on one line
-   even at the narrowest width. */
-.row .btn { padding: 13px 6px; gap: 6px; font-size: 13.5px; white-space: nowrap; }
-.row .btn .i { width: 17px; height: 17px; }
-.btn.small .i { width: 15px; height: 15px; }
-
-.add-row { display: flex; gap: 8px; }
-.add-row input { flex: 1; }
-.add-row button { width: auto; padding: 0 20px; flex-shrink: 0; }
-
-.chip-toggle {
-    display: inline-flex; align-items: center; gap: 6px; min-height: 36px;
-    padding: 7px 13px; border-radius: 999px; font-family: inherit;
-    border: 1px solid var(--hair); background: var(--field);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    font-size: 13px; font-weight: 650; color: var(--muted); cursor: pointer;
-    box-shadow: inset 0 1px 0 var(--spec);
-    transition: all .18s var(--ease);
-}
-.chip-toggle:active { transform: scale(.96); }
-.chip-toggle.on { background: var(--tint-green); border-color: color-mix(in srgb, var(--green) 55%, transparent); color: var(--on-green); }
-
-/* ============================================================
-   Avatars
-   ============================================================ */
-.avi {
-    width: 31px; height: 31px; border-radius: 11px; flex-shrink: 0;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-family: var(--num); font-size: 11.5px; font-weight: 800; color: var(--on-accent);
-    letter-spacing: -.2px;
-    box-shadow: 0 3px 9px var(--sh-cast), inset 0 1px 0 var(--gloss);
-}
-.avi.sm { width: 26px; height: 26px; border-radius: 9px; font-size: 10px; }
-.avi.lg { width: 58px; height: 58px; border-radius: 20px; font-size: 20px; }
-
-/* ============================================================
-   Roster list
-   ============================================================ */
-.roster-list { display: flex; flex-direction: column; }
-.roster-item {
-    display: flex; align-items: center; gap: 9px;
-    padding: 9px 0; border-bottom: 1px solid var(--hair);
-}
-.roster-item:last-child { border-bottom: none; }
-.roster-item.picked {
-    background: var(--tint-green); border-radius: var(--r);
-    padding-left: 9px; padding-right: 9px; margin: 0 -9px;
-    border-bottom-color: transparent;
-}
-.roster-item .rname {
-    flex: 1; min-width: 0; font-weight: 650; font-size: 14.5px;
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-}
-.roster-item .lb-sub { margin-left: auto; padding-right: 4px; }
-/* Everything after a player's first word: lighter and smaller so the leading
-   name carries the row. em-based so it tracks whatever size it sits in. */
-.ln { font-weight: 500; font-size: .84em; color: var(--muted); letter-spacing: 0; }
-
-/* Guest marker: an amber person glyph rather than a "GUEST" pill, so it sits
-   inline beside the name instead of pushing it onto another line. */
-.guest-tag {
-    display: inline-flex; align-items: center; justify-content: center;
-    color: var(--on-amber); flex-shrink: 0; vertical-align: -2px;
-}
-.guest-tag .i { width: 13px; height: 13px; vertical-align: 0; }
-.mini-toggle {
-    display: inline-flex; align-items: center; gap: 5px;
-    min-height: 33px; padding: 5px 12px; font-family: inherit;
-    border: 1px solid var(--hair); border-radius: 999px;
-    background: var(--field); font-size: 11.5px; font-weight: 700;
-    color: var(--muted); cursor: pointer; flex-shrink: 0;
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    box-shadow: inset 0 1px 0 var(--spec);
-    transition: all .18s var(--ease);
-}
-.mini-toggle:active { transform: scale(.95); }
-.mini-toggle .i { width: 14px; height: 14px; vertical-align: 0; }
-.mini-toggle.on { background: var(--tint-amber); border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--on-amber); }
-.mini-toggle.go.on { background: var(--tint-green); border-color: color-mix(in srgb, var(--green) 55%, transparent); color: var(--on-green); }
-.mini-toggle.sel.on {
-    background: linear-gradient(150deg, var(--strong-2), var(--strong));
-    border-color: transparent; color: var(--strong-fg);
-    box-shadow: 0 3px 10px color-mix(in srgb, var(--strong-2) 38%, transparent), inset 0 1px 0 var(--gloss);
-}
-.mini-btn {
-    width: 35px; height: 35px; flex-shrink: 0; font-family: inherit;
-    display: inline-flex; align-items: center; justify-content: center;
-    border: 1px solid var(--hair); border-radius: var(--r-sm);
-    background: var(--field); cursor: pointer; color: var(--blue);
-    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    box-shadow: inset 0 1px 0 var(--spec);
-    transition: all .18s var(--ease);
-}
-.mini-btn:active { transform: scale(.92); }
-.mini-btn .i { width: 16px; height: 16px; vertical-align: 0; }
-.guest-check {
-    display: inline-flex; align-items: center; gap: 9px; margin-top: 12px;
-    font-size: 13.5px; font-weight: 650; color: var(--text);
-    text-transform: none; letter-spacing: 0; cursor: pointer;
-}
-.guest-check .box {
-    width: 23px; height: 23px; border: 1px solid var(--hair); border-radius: 8px;
-    background: var(--field);
-    display: inline-flex; align-items: center; justify-content: center;
-    color: var(--on-accent); transition: all .18s var(--ease);
-}
-.guest-check .box .i { width: 15px; height: 15px; vertical-align: 0; }
-.guest-check .box.on {
-    background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 85%, var(--lighten)), var(--accent));
-    border-color: transparent;
-    box-shadow: 0 3px 9px color-mix(in srgb, var(--accent) 42%, transparent);
-}
-
-/* ============================================================
-   Badges
-   ============================================================ */
-.badge {
-    display: inline-block; padding: 3px 10px; border-radius: 999px;
-    font-size: 10.5px; font-weight: 800; letter-spacing: .3px;
-    margin: 2px 4px 2px 0; background: var(--tint-neutral); color: var(--muted);
-}
-.badge.made { background: var(--tint-green); color: var(--on-green); }
-.badge.lost { background: var(--tint-red); color: var(--on-red); }
-.badge.thani { background: var(--tint-amber); color: var(--on-amber); }
-
-/* ============================================================
-   Podium (season leaders)
-   ============================================================ */
-.podium {
-    position: relative; overflow: hidden;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
-    backdrop-filter: blur(var(--blur)) saturate(var(--sat));
-    border: 1px solid var(--edge);
-    border-radius: var(--r-xl); padding: 17px 14px 15px; margin-bottom: 12px;
-    box-shadow: var(--sh-md), inset 0 1px 0 var(--spec);
-}
-.podium::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background:
-        linear-gradient(148deg, var(--sheen) 0%, transparent 40%),
-        radial-gradient(330px 160px at 50% -34%, color-mix(in srgb, var(--gold) 30%, transparent), transparent 72%);
-}
-.podium > * { position: relative; }
-.podium-title {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    font-size: 10.5px; font-weight: 800;
-    text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted); margin-bottom: 14px;
-}
-.podium-title .i { width: 16px; height: 16px; vertical-align: 0; color: var(--gold); }
-.podium-row { display: flex; align-items: flex-end; justify-content: center; gap: 8px; }
-.pod { flex: 1; max-width: 124px; text-align: center; }
-.pod .crown { height: 22px; margin-bottom: 3px; }
-.pod .crown .i { width: 21px; height: 21px; vertical-align: 0; }
-.pod.p1 .crown .i { color: var(--gold); }
-.pod.p2 .crown .i { color: var(--medal-2flat); }
-.pod.p3 .crown .i { color: var(--medal-3flat); }
-.pod .avi { margin: 0 auto 7px; }
-.pod .pname {
-    font-size: 12.5px; font-weight: 750; line-height: 1.25;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.pod .ppts { font-family: var(--num); font-size: 17px; font-weight: 800; letter-spacing: -.4px; margin-top: 1px; }
-.pod .psub { font-size: 10.5px; color: var(--muted); font-weight: 600; }
-.pod .plinth {
-    margin-top: 8px; border-radius: 14px 14px 7px 7px;
-    display: flex; align-items: flex-start; justify-content: center;
-    padding-top: 7px; font-family: var(--num); font-weight: 800; font-size: 14px;
-    box-shadow: inset 0 1px 0 var(--gloss-strong), 0 6px 16px var(--sh-cast-soft);
-}
-.pod.p1 .plinth { height: 56px; background: linear-gradient(168deg, var(--medal-1a), var(--medal-1b)); color: var(--medal-1ink); }
-.pod.p2 .plinth { height: 42px; background: linear-gradient(168deg, var(--medal-2a), var(--medal-2b)); color: var(--medal-2ink); }
-.pod.p3 .plinth { height: 33px; background: linear-gradient(168deg, var(--medal-3a), var(--medal-3b)); color: var(--medal-3ink); }
-.pod.p1 .avi { width: 58px; height: 58px; border-radius: 20px; font-size: 20px; box-shadow: 0 8px 22px color-mix(in srgb, var(--gold) 48%, transparent), inset 0 1px 0 var(--gloss-strong); }
-.pod.p1 .ppts { font-size: 20px; }
-
-/* ============================================================
-   Stat tiles
-   ============================================================ */
-/* auto-fit sizes off the real container width, so this reflows on any screen */
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-.stat-tile {
-    position: relative; overflow: hidden;
-    background: var(--glass-2); border: 1px solid var(--hair);
-    border-radius: var(--r-lg); padding: 12px 14px;
-    box-shadow: inset 0 1px 0 var(--spec);
-}
-.stat-tile::before {
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(140deg, var(--sheen), transparent 52%);
-}
-.stat-tile > * { position: relative; }
-.stat-tile .sv {
-    display: flex; align-items: center; gap: 6px;
-    font-family: var(--num); font-size: 23px; font-weight: 800;
-    letter-spacing: -.8px; line-height: 1.1;
-}
-.stat-tile .sv .i { width: 21px; height: 21px; vertical-align: 0; }
-.stat-tile .sl {
-    font-size: 10.5px; font-weight: 700; color: var(--muted);
-    text-transform: uppercase; letter-spacing: .5px; margin-top: 4px;
-}
-.stat-tile.blue .sv { color: var(--blue); }
-.stat-tile.green .sv { color: var(--green); }
-.stat-tile.amber .sv { color: var(--accent); }
-.stat-tile.violet .sv { color: var(--violet); }
-
-/* ============================================================
-   Leaderboard list rows
-   ============================================================ */
-.lb-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
-.lb-row:last-child { border-bottom: none; }
-.lb-rank {
-    width: 26px; height: 26px; border-radius: 9px; background: var(--tint-neutral); color: var(--muted);
-    display: inline-flex; align-items: center; justify-content: center;
-    font-family: var(--num); font-weight: 800; font-size: 12px; flex-shrink: 0;
-}
-.lb-rank.r1 { background: linear-gradient(160deg, var(--medal-1a), var(--medal-1b)); color: var(--medal-1ink); box-shadow: inset 0 1px 0 var(--gloss-strong); }
-.lb-rank.r2 { background: linear-gradient(160deg, var(--medal-2a), var(--medal-2b)); color: var(--medal-2ink); box-shadow: inset 0 1px 0 var(--gloss-strong); }
-.lb-rank.r3 { background: linear-gradient(160deg, var(--medal-3a), var(--medal-3b)); color: var(--medal-3ink); box-shadow: inset 0 1px 0 var(--gloss-strong); }
-/* Rank movement vs. the standings before the latest week.
-   One base chip, reused in the table, on the podium and in the legend; the
-   caret icon points down and flips for a climb. */
-.mv {
-    display: inline-flex; align-items: center; gap: 1px; flex-shrink: 0;
-    font-family: var(--num); font-weight: 800; font-size: 10px; line-height: 1.5;
-    padding: 1px 5px; border-radius: 999px;
-}
-.mv .mv-i { width: 9px; height: 9px; vertical-align: 0; }
-.mv.up { color: var(--green); background: color-mix(in srgb, var(--green) 15%, transparent); padding-left: 3px; }
-.mv.up .mv-i { transform: rotate(180deg); }
-.mv.down { color: var(--red); background: color-mix(in srgb, var(--red) 15%, transparent); padding-left: 3px; }
-.mv.same { color: var(--muted); background: var(--tint-neutral); }
-.mv.new { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); font-size: 8.5px; letter-spacing: .4px; }
-.mv-legend { display: flex; align-items: center; gap: 5px; margin-top: 10px; }
-.mv-legend .mv { padding: 1px 4px; }
-.pod .pmove { display: flex; width: fit-content; margin: 3px auto 0; }
-
-.lb-name { flex: 1; font-weight: 650; font-size: 14.5px; }
-.lb-pts { font-family: var(--num); font-weight: 800; font-size: 16px; letter-spacing: -.3px; }
-.lb-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
-
-/* ============================================================
-   Tables
-   ============================================================ */
-.lb-sort, .lb-view { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; }
-.lb-view {
-    gap: 4px; padding: 4px; border-radius: var(--r-lg);
-    background: var(--glass-2); border: 1px solid var(--hair);
-    box-shadow: inset 0 1px 0 var(--spec);
-    flex-wrap: nowrap;
-}
-.lb-sort button, .lb-view button {
-    flex: 1 1 128px; min-height: 34px; padding: 6px 8px; font-family: inherit;
-    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-    border: none; border-radius: var(--r); background: transparent;
-    font-weight: 700; font-size: 11.5px; color: var(--muted); cursor: pointer;
-    white-space: nowrap; transition: all .2s var(--ease);
-}
-.lb-view button { flex: 1 1 0; min-width: 0; font-size: clamp(9.5px, 2.5vw, 11.5px); padding: 6px 4px; }
-.lb-view button .i { width: 15px; height: 15px; vertical-align: 0; }
-@media (max-width: 560px) {
-    .lb-view { gap: 2px; padding: 3px; }
-    .lb-view button .i { display: none; }
-}
-.lb-sort button { flex: 0 0 auto; border: 1px solid var(--hair); background: var(--field); }
-.lb-view button.on, .lb-sort button.on {
-    background: linear-gradient(150deg, var(--strong-2), var(--strong));
-    color: var(--strong-fg);
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--strong-2) 36%, transparent), inset 0 1px 0 var(--gloss);
-}
-.lb-table-wrap {
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
-    margin: 0 -17px; padding: 0 17px;
-    scrollbar-width: thin;
-}
-.lb-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-.lb-table th, .lb-table td {
-    padding: 9px 6px; text-align: center;
-    border-bottom: 1px solid var(--hair); white-space: nowrap;
-}
-.lb-table thead th {
-    font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px;
-    color: var(--muted); font-weight: 800; vertical-align: middle;
-}
-.lb-table thead th .i { vertical-align: 0; }
-.lb-table th.col-name, .lb-table td.col-name {
-    position: sticky; left: -17px; z-index: 2;
-    text-align: left; white-space: normal;
-    background: var(--glass-solid); padding-left: 0;
-    min-width: 154px; max-width: 190px;
-    box-shadow: 10px 0 10px -10px var(--sh-col);
-}
-.lb-table td.col-name { font-weight: 650; }
-.lb-table .name-cell { display: flex; align-items: center; gap: 8px; padding-right: 10px; }
-.lb-table .name-cell .nm { min-width: 0; flex: 1; }
-.lb-table .name-cell .nt { display: flex; align-items: center; gap: 5px; line-height: 1.3; }
-.lb-table .name-cell .nt > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lb-table .name-cell .lb-sub { display: block; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-table td.lb-pts-cell { font-family: var(--num); font-weight: 800; letter-spacing: -.2px; }
-.lb-table .sorted { background: var(--sorted-bg); }
-.lb-table td.col-name.sorted, .lb-table th.col-name.sorted { background: var(--glass-solid); }
-.lb-table thead th.sorted { color: var(--primary); }
-.lb-table thead th.sortable { cursor: pointer; user-select: none; -webkit-user-select: none; }
-.lb-table .sort-caret { display: inline-block; width: 10px; height: 10px; vertical-align: 0; }
-.lb-table tbody tr:last-child td { border-bottom: none; }
-.wk-table th, .wk-table td { min-width: 48px; }
-.wk-bonus { color: var(--accent); font-weight: 700; font-size: 11px; margin-left: 1px; }
-.wk-empty { color: var(--muted); opacity: .6; }
-
-/* ============================================================
-   Charts
-   ============================================================ */
-.chart-wrap {
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
-    margin: 6px -17px 2px; padding: 0 17px; border-radius: var(--r);
-}
-.bump-svg { display: block; }
-.bump-plot { fill: var(--chart-plot); }
-.bump-stripe { fill: var(--chart-stripe); }
-.bump-lead { fill: var(--gold); }
-.bump-path { fill: none; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; transition: opacity .18s ease, stroke-width .18s ease; }
-.bump-grid { stroke: var(--hair); stroke-dasharray: 2 4; }
-.bump-vgrid { stroke: var(--hair); stroke-dasharray: 2 5; }
-.bump-axis { fill: var(--muted); font-size: 10px; font-family: inherit; }
-.bump-wk { fill: var(--text); font-size: 11px; font-weight: 700; font-family: inherit; }
-.bump-date { fill: var(--muted); font-size: 9px; font-family: inherit; }
-.bump-rank { fill: var(--muted); font-size: 11px; font-weight: 700; font-family: inherit; }
-.bump-pill-txt { font-family: inherit; font-weight: 700; font-size: 11px; fill: var(--chart-pill-ink); cursor: pointer; }
-.bump-medal { font-family: var(--num); font-weight: 800; font-size: 9.5px; }
-.bump-dot { cursor: pointer; transition: opacity .18s ease; }
-
-/* ============================================================
-   Matchup (teams per game week)
-   ============================================================ */
-/* The two cards mirror each other around the "vs": each team's label hugs the
-   outer edge and its score hugs the inner one, so the scores sit face to face
-   across the divider.
-   container-type lets the score size itself against the real card width. */
-.matchup { display: flex; align-items: stretch; gap: 6px; margin-top: 12px; container-type: inline-size; }
-.matchup .team {
-    flex: 1; min-width: 0; position: relative; overflow: hidden;
-    background: var(--glass-2); border: 1px solid var(--hair);
-    border-radius: var(--r-lg); padding: 7px;
-    box-shadow: inset 0 1px 0 var(--spec);
-    /* Centred label on row 1; roster and score share row 2 as two panels.
-       Team 2 swaps the columns so both scores face the "vs". */
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    align-items: stretch; column-gap: 4px; row-gap: 5px;
-}
-.matchup .team::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; }
-.matchup .team.t1::before { background: linear-gradient(90deg, var(--blue), color-mix(in srgb, var(--blue) 40%, transparent)); }
-.matchup .team.t2::before { background: linear-gradient(90deg, color-mix(in srgb, var(--red) 40%, transparent), var(--red)); }
-/* Row 1: the team label, centred across both columns. The winner is marked by
-   a trophy beside that label rather than an edge treatment on the box. */
-.matchup .team .tlabel {
-    grid-area: 1 / 1 / 2 / 3; text-align: center;
-    font-size: 10px; font-weight: 800;
-    text-transform: uppercase; letter-spacing: .4px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-}
-.matchup .team .tlabel .i-win {
-    flex: none; width: 12px; height: 12px; color: var(--gold);
-}
-/* Row 2, outer column: the roster on its own neutral panel. */
-.matchup .team .tplayers {
-    grid-area: 2 / 1; background: var(--tint-neutral);
-    border-radius: var(--r); padding: 7px 6px;
-    display: flex; flex-direction: column; justify-content: center;
-    align-items: flex-start; gap: 2px; min-width: 0;
-}
-/* Row 2, inner column: the score on a panel tinted with the team's colour. */
-.matchup .team .tscore {
-    grid-area: 2 / 2; min-width: 36px; padding: 8px 4px;
-    display: flex; align-items: center; justify-content: center;
-    border-radius: var(--r); box-shadow: inset 0 1px 0 var(--spec);
-    font-family: var(--num); font-size: clamp(20px, 7.5cqi, 30px);
-    font-weight: 800; letter-spacing: -1px; line-height: 1; white-space: nowrap;
-}
-.matchup .team.t1 .tlabel { color: var(--on-blue); }
-.matchup .team.t2 .tlabel { color: var(--on-red); }
-.matchup .team.t1 .tscore { background: var(--tint-blue); }
-.matchup .team.t2 .tscore { background: var(--tint-red); }
-/* Team 2 is the mirror image: score inboard on the left, names outboard right. */
-.matchup .team.t2 { grid-template-columns: auto minmax(0, 1fr); text-align: right; }
-.matchup .team.t2 .tplayers { grid-area: 2 / 2; align-items: flex-end; }
-.matchup .team.t2 .tscore { grid-area: 2 / 1; }
-/* Plain rows, not pills — the panel behind them already does the grouping,
-   and dropping the chrome gives long names the width they need. */
-.tp {
-    /* Scales with the card, like the score, so long names survive small screens. */
-    font-size: clamp(10.5px, 3.35cqi, 12px);
-    font-weight: 650; color: var(--text-2); line-height: 1.5;
-    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.tp-none { font-size: 12px; color: var(--muted); }
-.matchup .vs {
-    align-self: center; flex-shrink: 0; font-size: 10px; font-weight: 800;
-    color: var(--muted); letter-spacing: .5px;
-    width: 28px; height: 28px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--field-on); border: 1px solid var(--hair);
-    box-shadow: inset 0 1px 0 var(--spec);
-}
-.score-caption {
-    text-align: center; font-size: 10px; color: var(--muted);
-    margin-top: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;
-}
-
-/* Week card header */
-.week-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.week-head .wk-no { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
-.week-head .wk-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.wk-chip {
-    font-family: var(--num); font-size: 12px; font-weight: 800; letter-spacing: -.2px;
-    padding: 5px 11px; border-radius: 999px;
-    background: linear-gradient(150deg, var(--strong-2), var(--strong)); color: var(--strong-fg);
-    box-shadow: 0 3px 10px color-mix(in srgb, var(--strong-2) 34%, transparent), inset 0 1px 0 var(--gloss);
-}
-.wk-date { font-size: 12.5px; color: var(--muted); font-weight: 650; }
-
-/* ============================================================
-   Add-a-game-day rows
-   ============================================================ */
-.past-row {
-    display: flex; align-items: center; gap: 8px;
-    padding: 6px 0; border-bottom: 1px solid var(--hair);
-}
-.past-row:last-of-type { border-bottom: none; }
-.past-row .past-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.past-seg { width: 100px; flex-shrink: 0; gap: 6px; }
-.past-seg button { min-height: 38px; padding: 7px 4px; font-size: 13px; }
-.past-pts { width: 60px; flex-shrink: 0; padding: 9px 4px; text-align: center; font-size: 15px; }
-.past-pts-empty { width: 60px; flex-shrink: 0; }
-
-.tally-row { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; }
-.tally-row .tname { flex: 1; font-weight: 650; font-size: 14px; }
-.tally-row input { width: 92px; flex-shrink: 0; text-align: center; padding: 9px; }
-
-/* 12-0 round editor */
-.ko-round {
-    border: 1px solid var(--hair); border-radius: var(--r-lg);
-    padding: 13px; margin-bottom: 10px; background: var(--glass-2);
-    box-shadow: inset 0 1px 0 var(--spec);
-}
-.ko-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.ko-jokers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.lb-badges { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 12px; }
-.lb-badges span { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; color: var(--text); }
-
-/* 12-0 rounds summary on a week card */
-.ko-summary { margin-top: 11px; border-top: 1px dashed var(--hair); padding-top: 10px; }
-.ko-summary-title { font-size: 9.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .6px; text-align: center; margin-bottom: 5px; }
-.ko-line { font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; margin: 3px 0; }
-.ko-rn { font-weight: 700; color: var(--muted); font-size: 11px; }
-.ko-line .ko-t1 { color: var(--on-blue); font-weight: 750; }
-.ko-line .ko-t2 { color: var(--on-red); font-weight: 750; }
-.ko-lift { display: inline-flex; align-items: center; gap: 4px; color: var(--text); }
-
-/* ============================================================
-   Data tab
-   ============================================================ */
-textarea {
-    min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11.5px; line-height: 1.5;
-}
-
-/* ============================================================
-   Login
-   ============================================================ */
-.login-overlay {
-    position: fixed; inset: 0; z-index: 500; overflow-y: auto;
-    background: var(--bg);
-    display: flex; align-items: flex-start; justify-content: center;
-    padding: 11vh 16px calc(24px + env(safe-area-inset-bottom));
-}
-.login-overlay::before {
-    content: ''; position: fixed; inset: -10%; z-index: 0; pointer-events: none;
-    background:
-        radial-gradient(38vmax 30vmax at 16% 0%, var(--blob-1), transparent 62%),
-        radial-gradient(34vmax 28vmax at 92% 18%, var(--blob-2), transparent 60%),
-        radial-gradient(40vmax 30vmax at 50% 102%, var(--blob-3), transparent 62%);
-    opacity: .5; filter: blur(30px);
-}
-.login-box {
-    position: relative; z-index: 1;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(28px) saturate(190%);
-    backdrop-filter: blur(28px) saturate(190%);
-    border: 1px solid var(--edge); border-radius: var(--r-2xl);
-    padding: 32px 24px 26px; width: 100%; max-width: 380px; text-align: center;
-    box-shadow: var(--sh-lg), inset 0 1px 0 var(--spec);
-    animation: riseIn .42s var(--ease) both;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .login-box { background: var(--glass-solid); }
-}
-.login-box .logo {
-    position: relative;
-    width: 64px; height: 64px; margin: 0 auto 15px; border-radius: 22px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--num); font-size: 24px; font-weight: 800; color: var(--hdr-fg); letter-spacing: -1px;
-    background: linear-gradient(150deg, var(--hdr-3), var(--hdr-1));
-    box-shadow: 0 12px 28px color-mix(in srgb, var(--hdr-2) 48%, transparent), inset 0 1px 0 var(--hdr-spec);
-    overflow: hidden;
-}
-.login-box .logo::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(112deg, var(--hdr-sheen) 0%, transparent 46%);
-}
-.login-box h2 { margin: 0 0 4px; color: var(--text); font-size: 21px; font-weight: 800; letter-spacing: -.4px; }
-.login-box .sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
-.login-box input { margin-bottom: 10px; text-align: center; }
-.login-err { color: var(--red); font-size: 13px; font-weight: 650; min-height: 18px; margin-bottom: 8px; }
-
-/* ============================================================
-   Toast
-   ============================================================ */
-.toast {
-    position: fixed; left: 50%; z-index: 200; pointer-events: none;
-    bottom: calc(112px + env(safe-area-inset-bottom));
-    transform: translateX(-50%) translateY(16px) scale(.96);
-    background: var(--glass); color: var(--text);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    backdrop-filter: blur(24px) saturate(190%);
-    border: 1px solid var(--edge);
-    padding: 11px 20px; border-radius: 999px;
-    font-size: 13px; font-weight: 700; opacity: 0;
-    transition: opacity .26s var(--ease), transform .26s var(--ease);
-    max-width: min(90%, 420px); text-align: center;
-    box-shadow: var(--sh-lg), inset 0 1px 0 var(--spec);
-}
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-
-/* ============================================================
-   History (audit log)
-   ============================================================ */
-.audit-list { display: flex; flex-direction: column; }
-.audit-item { padding: 11px 0; border-bottom: 1px solid var(--hair); }
-.audit-item:last-child { border-bottom: none; }
-.audit-head {
-    display: flex; align-items: baseline; gap: 8px;
-    flex-wrap: wrap; margin-bottom: 5px;
-}
-.audit-what { font-size: 13.5px; font-weight: 700; }
-.audit-when { font-size: 11.5px; color: var(--muted); margin-left: auto; white-space: nowrap; }
-.audit-who {
-    font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-    background: var(--field); border: 1px solid var(--hair); color: var(--text-2);
-}
-.audit-lines { margin: 0; padding: 0; list-style: none; }
-.audit-lines li {
-    font-size: 12.5px; color: var(--text-2); line-height: 1.55;
-    padding-left: 11px; position: relative;
-}
-.audit-lines li::before {
-    content: ''; position: absolute; left: 0; top: 8px;
-    width: 4px; height: 4px; border-radius: 50%; background: var(--muted); opacity: .5;
-}
-.audit-day {
-    font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
-    color: var(--muted); padding: 13px 0 4px;
-}
-.audit-day:first-child { padding-top: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
-}
-</style>
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
+<div class="sync-bar" aria-hidden="true"></div>
 <div class="login-overlay" id="login-overlay" style="display:none;">
     <div class="login-box">
         <div class="logo">56</div>
         <h2>Fifty Six League</h2>
-        <div class="sub">Thuruppu weekly score tracker</div>
-        <input id="login-user" type="text" placeholder="Username" autocomplete="username">
-        <input id="login-pass" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-        <div class="login-err" id="login-err"></div>
-        <button class="btn" onclick="doLogin()">Sign in</button>
+        <div id="login-signin">
+            <div id="google-btn" class="google-btn"></div>
+            <div class="login-err" id="login-err"></div>
+            <div class="login-note">Sign in with your Google account. New here? Sign in and you can ask to join.</div>
+        </div>
+        <div id="login-request" style="display:none;">
+            <div class="req-who" id="req-who"></div>
+            <div id="req-form">
+                <label for="req-name" style="text-align:left;">Your name in the league</label>
+                <input id="req-name" type="text" maxlength="40" placeholder="e.g. Bobby R" autocomplete="name">
+                <button class="btn" id="req-btn" onclick="requestAccess()">Request access</button>
+            </div>
+            <div class="req-done" id="req-done" style="display:none;"></div>
+            <div class="login-err" id="req-err"></div>
+            <button class="btn ghost small" style="margin:4px auto 0;" onclick="backToSignIn()">Use a different account</button>
+        </div>
     </div>
 </div>
 
 <header class="hero">
+    <span class="hero-mark" aria-hidden="true"></span>
     <div class="hero-inner">
         <div class="hero-top">
             <div class="brand-mark">56</div>
             <div class="brand-text">
                 <h1>Fifty Six League</h1>
-                <p>Thuruppu weekly score tracker</p>
             </div>
             <div class="hero-actions">
+                <button class="user-chip" id="user-chip" style="display:none;" onclick="toggleAccountMenu(event)" title="Your account" aria-haspopup="menu" aria-expanded="false"></button>
                 <button class="icon-btn" id="theme-btn" title="Theme" aria-label="Switch theme" onclick="cycleTheme()"></button>
             </div>
         </div>
@@ -1148,7 +170,10 @@ let state = {
     editWeek: null,
     editBuf: null,
     audit: null,          // null = not fetched yet, [] = fetched and empty
-    auditBusy: false
+    auditBusy: false,
+    access: null,         // organiser only: { pending, approved, fixed }
+    loading: false,       // first load from the server, with nothing cached to show yet
+    showAllWeeks: false   // Season tab: older game weeks folded away by default
 };
 
 /* ---------- persistence ---------- */
@@ -1177,66 +202,317 @@ function localSave() {
 function getToken() { try { return localStorage.getItem('thuruppu-token') || ''; } catch (e) { return ''; } }
 function setToken(t) { try { t ? localStorage.setItem('thuruppu-token', t) : localStorage.removeItem('thuruppu-token'); } catch (e) {} }
 
-/* Everyone shares one login, so the server can't tell who saved what. This
-   device says who it is, and the server records that name in the history.
-   It's the honour system — handy for "who changed week 7", not an identity
-   check. Percent-encoded because headers can't carry non-latin1 characters. */
+/* Who is signed in, as the server told us at sign-in (their roster name from
+   the league allowlist). Display only — the server works out the name for the
+   History from the session token itself, so it can't be faked from here. */
 function getWho() { try { return localStorage.getItem('thuruppu-who') || ''; } catch (e) { return ''; } }
 function setWho(n) { try { n ? localStorage.setItem('thuruppu-who', n) : localStorage.removeItem('thuruppu-who'); } catch (e) {} }
-function askWho() {
-    const name = (prompt('Whose device is this? Your name shows up next to the changes you make.', getWho()) || '').trim();
-    if (!name) return;
-    setWho(name.slice(0, 40));
-    render();
-    toast('Changes from this device will show as ' + getWho());
+function getEmail() { return lsGet('thuruppu-email'); }
+function setEmail(v) { lsSet('thuruppu-email', v); }
+function getPicture() { return lsGet('thuruppu-picture'); }
+function isAdmin() { return lsGet('thuruppu-admin') === '1'; }
+function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function lsSet(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+
+// Header chip: who is signed in on this device. Tapping it opens the account card.
+function renderUserChip() {
+    const chip = document.getElementById('user-chip');
+    const who = getToken() ? getWho() : '';
+    chip.style.display = who ? '' : 'none';
+    if (!who) return;
+    const pic = getPicture();
+    chip.innerHTML = (pic
+        ? '<img class="uc-pic" src="' + esc(pic) + '" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(personGlyph()))">'
+        : personGlyph()) +
+        '<span class="uc-name">' + esc(who.split(/\s+/)[0]) + '</span>' +
+        (isAdmin() && state.access && state.access.pending.length
+            ? '<span class="uc-dot" aria-label="' + state.access.pending.length + ' access requests"></span>' : '');
+    chip.setAttribute('aria-label', 'Signed in as ' + who);
 }
 function authHeaders() {
-    return {
-        'Content-Type': 'application/json',
-        'x-auth-token': getToken(),
-        'x-actor': encodeURIComponent(getWho() || 'someone')
-    };
+    return { 'Content-Type': 'application/json', 'x-auth-token': getToken() };
 }
 
 function showLogin(show) {
     document.getElementById('login-overlay').style.display = show ? 'flex' : 'none';
+    if (show) { backToSignIn(); initGoogleButton(); }
+    renderUserChip();
 }
 
-async function doLogin() {
-    const username = document.getElementById('login-user').value.trim();
-    const password = document.getElementById('login-pass').value;
+/* Sign in with Google. The client ID comes from the server (GET /api/login) so
+   it lives only in the GOOGLE_CLIENT_ID environment variable. */
+let gsiReady = null;
+function loadGsi() {
+    if (!gsiReady) gsiReady = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true;
+        sc.onload = resolve;
+        sc.onerror = () => { gsiReady = null; reject(new Error('gsi')); };
+        document.head.appendChild(sc);
+    });
+    return gsiReady;
+}
+let gsiInited = false;
+async function initGoogleButton() {
+    const err = document.getElementById('login-err');
+    err.textContent = '';
+    try {
+        const cfgRes = await fetch('/api/login');
+        const cfg = await cfgRes.json();
+        if (!cfg.ok || !cfg.clientId) { err.textContent = cfg.error || 'Sign-in is not set up yet.'; return; }
+        await loadGsi();
+        if (!gsiInited) {
+            google.accounts.id.initialize({ client_id: cfg.clientId, callback: onGoogleCredential, auto_select: true });
+            gsiInited = true;
+        }
+        const box = document.getElementById('google-btn');
+        box.innerHTML = '';
+        google.accounts.id.renderButton(box, { theme: 'filled_blue', size: 'large', shape: 'pill', text: 'signin_with', width: 260 });
+    } catch (e) {
+        err.textContent = 'Cannot reach Google sign-in. Check your connection.';
+    }
+}
+
+async function onGoogleCredential(resp) {
     const err = document.getElementById('login-err');
     err.textContent = '';
     try {
         const res = await fetch('/api/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password })
+            body: JSON.stringify({ credential: resp.credential })
         });
         const out = await res.json();
         if (out.ok && out.token) {
             setToken(out.token);
+            setWho(out.name);
+            setEmail(out.email);
+            lsSet('thuruppu-picture', out.picture || '');
+            lsSet('thuruppu-admin', out.admin ? '1' : '');
+            pendingCredential = null;
             showLogin(false);
-            toast('Welcome!');
+            toast('Welcome, ' + out.name + '!');
             serverLoad();
-            if (!getWho()) askWho();
+        } else if (out.canRequest) {
+            pendingCredential = resp.credential;
+            showRequestPanel(out);
         } else {
-            err.textContent = out.error || 'Wrong username or password';
+            err.textContent = out.error || 'Sign-in failed';
         }
     } catch (e) {
         err.textContent = 'Cannot reach server. Check connection.';
     }
 }
 
+/* Not on the league list yet: offer to ask the organiser. The Google
+   credential from this sign-in proves the email; it's good for about an hour. */
+let pendingCredential = null;
+function showRequestPanel(out) {
+    document.getElementById('login-signin').style.display = 'none';
+    document.getElementById('login-request').style.display = '';
+    document.getElementById('req-err').textContent = '';
+    document.getElementById('req-who').innerHTML =
+        '<strong>' + esc(out.email) + '</strong>' +
+        (out.requested ? 'Your request is waiting for the organiser.' : 'isn\'t on the league list yet.');
+    document.getElementById('req-form').style.display = out.requested ? 'none' : '';
+    const done = document.getElementById('req-done');
+    done.style.display = out.requested ? '' : 'none';
+    done.textContent = 'You\'ll get in once it\'s approved — just sign in again later.';
+    const nm = document.getElementById('req-name');
+    if (!nm.value) nm.value = out.googleName || '';
+}
+function backToSignIn() {
+    document.getElementById('login-signin').style.display = '';
+    document.getElementById('login-request').style.display = 'none';
+}
+async function requestAccess() {
+    const err = document.getElementById('req-err');
+    const btn = document.getElementById('req-btn');
+    err.textContent = '';
+    const name = document.getElementById('req-name').value.trim();
+    if (!name) { err.textContent = 'Enter your name as the league knows you.'; return; }
+    if (!pendingCredential) { backToSignIn(); return; }
+    btn.disabled = true;
+    try {
+        const res = await fetch('/api/access', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'request', credential: pendingCredential, name })
+        });
+        const out = await res.json();
+        if (out.already) { toast('You already have access — sign in again'); backToSignIn(); return; }
+        if (!out.ok) {
+            err.textContent = res.status === 401 ? 'Sign-in expired — sign in with Google again.' : (out.error || 'Could not send the request');
+            return;
+        }
+        document.getElementById('req-form').style.display = 'none';
+        const done = document.getElementById('req-done');
+        done.style.display = '';
+        done.textContent = 'Request sent! The organiser will approve you — then just sign in again.';
+    } catch (e) {
+        err.textContent = 'Cannot reach server. Check connection.';
+    } finally { btn.disabled = false; }
+}
+
+/* ---------- members (organiser only) ---------- */
+// The server decides who's the organiser; asking also refreshes the flag.
+async function loadAccess() {
+    if (!getToken()) return;
+    try {
+        const res = await fetch('/api/access', { headers: authHeaders() });
+        if (res.status === 403) {
+            if (isAdmin()) { lsSet('thuruppu-admin', ''); state.access = null; render(); }
+            return;
+        }
+        if (!res.ok) return;
+        state.access = await res.json();
+        lsSet('thuruppu-admin', '1');
+    } catch (e) { return; }
+    render();
+}
+async function accessAction(action, email, name) {
+    try {
+        const res = await fetch('/api/access', {
+            method: 'POST', headers: authHeaders(),
+            body: JSON.stringify({ action, email, name })
+        });
+        const out = await res.json();
+        if (!out.ok) { toast(out.error || 'Could not update'); return; }
+        state.access = out;
+        toast(action === 'approve' ? name + ' can now sign in' : action === 'deny' ? 'Request declined' : 'Access removed');
+        render();
+    } catch (e) { toast('Network error'); }
+}
+function approveReq(i) {
+    const p = state.access.pending[i];
+    const name = (document.getElementById('acc-name-' + i).value || '').trim();
+    if (!name) { toast('Pick their roster name first'); return; }
+    accessAction('approve', p.email, name);
+}
+function denyReq(i) { accessAction('deny', state.access.pending[i].email); }
+function removeMember(i) {
+    const a = state.access.approved[i];
+    if (confirmTwice('rm-' + a.email, 'Tap again to remove ' + a.name)) accessAction('remove', a.email);
+}
+// Two taps instead of a browser confirm() dialog.
+let armed = { key: '', until: 0 };
+function confirmTwice(key, msg) {
+    if (armed.key === key && Date.now() < armed.until) { armed = { key: '', until: 0 }; return true; }
+    armed = { key, until: Date.now() + 3000 };
+    toast(msg);
+    return false;
+}
+function accessBannerHtml() {
+    if (!isAdmin() || !state.access || !state.access.pending.length) return '';
+    const n = state.access.pending.length;
+    return '<button class="access-banner wide" onclick="switchTab(\'data\')">' + icon('users') +
+        '<span><strong>' + n + (n === 1 ? ' person wants' : ' people want') + ' to join</strong>' +
+        esc(state.access.pending.map(p => p.name).join(', ')) + '</span>' +
+        '<span class="ab-go">Review</span></button>';
+}
+function accessCardHtml() {
+    if (!isAdmin()) return '';
+    const a = state.access;
+    if (!a) return '<div class="card"><h3>' + icon('users') + 'Members</h3><div class="meta">Loading…</div></div>';
+    const roster = (state.data.roster || []).slice().sort((x, y) => x.localeCompare(y));
+    const guess = n => roster.find(r => r.toLowerCase() === String(n).toLowerCase()) ||
+        roster.find(r => r.split(/\s+/)[0].toLowerCase() === String(n).split(/\s+/)[0].toLowerCase()) || n;
+    let h = '<div class="card" id="members-card"><h3>' + icon('users') + 'Members</h3>' +
+        '<datalist id="roster-names">' + roster.map(r => '<option value="' + esc(r) + '">').join('') + '</datalist>';
+    if (a.pending.length) {
+        h += '<div class="acc-sub">Waiting for approval</div>';
+        a.pending.forEach((p, i) => {
+            h += '<div class="acc-req">' +
+                '<div class="acc-top">' + '<div class="acc-id"><strong>' + esc(p.name) + '</strong>' +
+                '<span class="meta">' + esc(p.email) + '</span></div></div>' +
+                '<label for="acc-name-' + i + '">Show their changes as</label>' +
+                '<input id="acc-name-' + i + '" list="roster-names" maxlength="40" value="' + esc(guess(p.name)) + '">' +
+                '<div class="row" style="margin-top:8px;">' +
+                '<button class="btn" onclick="approveReq(' + i + ')">' + icon('check') + 'Approve</button>' +
+                '<button class="btn subtle" onclick="denyReq(' + i + ')">' + icon('x') + 'Decline</button></div></div>';
+        });
+    }
+    const people = a.fixed.map(f => ({ ...f, fixed: true })).concat(a.approved.map((m, i) => ({ ...m, idx: i })));
+    h += '<div class="acc-sub">Can sign in (' + people.length + ')</div><div class="roster-list">';
+    people.forEach(m => {
+        h += '<div class="roster-item">' + '<span class="rname">' + nameHtml(m.name) + '<span class="meta acc-mail">' + esc(m.email) + '</span></span>' +
+            (m.admin ? '<span class="lb-sub">Organiser</span>' : '') +
+            (m.fixed ? '' : '<button class="mini-btn" title="Remove access" aria-label="Remove access for ' + esc(m.name) + '" onclick="removeMember(' + m.idx + ')">' + icon('x') + '</button>') +
+            '</div>';
+    });
+    h += '</div><div class="hint">Friends ask to join from the sign-in screen and show up here. ' +
+        'People set in Vercel (ALLOWED_EMAILS) can only be removed there.</div></div>';
+    return h;
+}
+
+/* ---------- account menu ---------- */
+function accountMenuOpen() { return !!document.getElementById('acct-menu'); }
+function closeAccountMenu() {
+    const m = document.getElementById('acct-menu');
+    if (m) m.remove();
+    document.getElementById('user-chip').setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', acctOutside, true);
+    document.removeEventListener('keydown', acctKey, true);
+}
+function acctOutside(e) {
+    const m = document.getElementById('acct-menu');
+    if (m && !m.contains(e.target) && !document.getElementById('user-chip').contains(e.target)) closeAccountMenu();
+}
+function acctKey(e) { if (e.key === 'Escape') { closeAccountMenu(); document.getElementById('user-chip').focus(); } }
+function themeLabel() {
+    const p = document.documentElement.dataset.themePref || 'auto';
+    return p === 'auto' ? 'Auto' : p === 'light' ? 'Light' : 'Dark';
+}
+function toggleAccountMenu(e) {
+    if (e) e.stopPropagation();
+    if (accountMenuOpen()) { closeAccountMenu(); return; }
+    const who = getWho();
+    const pic = getPicture();
+    const pending = isAdmin() && state.access ? state.access.pending.length : 0;
+    const m = document.createElement('div');
+    m.id = 'acct-menu'; m.className = 'acct-menu'; m.setAttribute('role', 'menu');
+    m.innerHTML =
+        '<div class="acct-head">' +
+        (pic ? '<img class="uc-pic" src="' + esc(pic) + '" alt="" referrerpolicy="no-referrer">' : personGlyph()) +
+        '<div class="acct-id"><strong>' + esc(who) + '</strong><span>' + esc(getEmail()) + '</span>' +
+        (isAdmin() ? '<span class="acct-badge">Organiser</span>' : '') + '</div></div>' +
+        (isAdmin() ? '<button class="acct-item" role="menuitem" onclick="closeAccountMenu();switchTab(\'data\');setTimeout(()=>{const c=document.getElementById(\'members-card\');if(c)c.scrollIntoView({behavior:\'smooth\',block:\'start\'})},350)">' +
+            icon('users') + 'Members' + (pending ? '<span class="acct-val">' + pending + ' waiting</span>' : '') + '</button>' : '') +
+        '<button class="acct-item" role="menuitem" onclick="closeAccountMenu();switchTab(\'data\')">' + icon('database') + 'Data &amp; history</button>' +
+        '<button class="acct-item" role="menuitem" id="acct-theme" onclick="cycleTheme();document.querySelector(\'#acct-theme .acct-val\').textContent=themeLabel()">' +
+            icon('sun') + 'Theme<span class="acct-val">' + themeLabel() + '</span></button>' +
+        '<div class="acct-sep"></div>' +
+        '<button class="acct-item danger" role="menuitem" onclick="closeAccountMenu();logout()">' + icon('logOut') + 'Sign out</button>';
+    document.body.appendChild(m);
+    document.getElementById('user-chip').setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', acctOutside, true);
+    document.addEventListener('keydown', acctKey, true);
+    const first = m.querySelector('.acct-item'); if (first) first.focus({ preventScroll: true });
+}
+
 function logout() {
+    closeAccountMenu();
     setToken('');
+    setWho('');
+    setEmail('');
+    lsSet('thuruppu-picture', '');
+    lsSet('thuruppu-admin', '');
+    state.access = null;
+    try { google.accounts.id.disableAutoSelect(); } catch (e) {}
     state.audit = null;
     showLogin(true);
     toast('Signed out');
 }
 
+/* Loading: cached data paints instantly; a thin bar at the top shows a sync is
+   in flight; with nothing cached yet, the Season tab shows skeleton cards in
+   the shape of what's coming instead of an empty state. */
+function setSyncing(on) { document.body.classList.toggle('is-syncing', !!on); }
 async function serverLoad() {
-    if (!getToken()) { showLogin(true); setOnline(false); render(); return; }
+    if (!getToken()) { state.loading = false; showLogin(true); setOnline(false); render(); return; }
+    state.loading = !state.data.season.length;
+    if (state.loading) render();
+    setSyncing(true);
     try {
         const res = await fetch(API, { headers: authHeaders() });
         if (res.status === 401) { showLogin(true); setOnline(false); render(); return; }
@@ -1252,7 +528,10 @@ async function serverLoad() {
             serverSave();
         }
         setOnline(true);
+        loadAccess();
     } catch (e) { setOnline(false); }
+    state.loading = false;
+    setSyncing(false);
     render();
 }
 function serverSave() {
@@ -1359,11 +638,6 @@ function chartPalette() {
 
 /* ---------- player avatars ---------- */
 // Deterministic hue per name so a player keeps the same colour everywhere.
-function nameHue(name) {
-    let h = 0;
-    for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
-    return h;
-}
 // Render a name with everything after the first word de-emphasised, so the
 // distinguishing part reads first: "Rappai Uncle" -> Rappai + small grey Uncle.
 function nameHtml(name) {
@@ -1371,21 +645,11 @@ function nameHtml(name) {
     if (parts.length < 2) return esc(name);
     return esc(parts[0]) + ' <span class="ln">' + esc(parts.slice(1).join(' ')) + '</span>';
 }
-function initials(name) {
-    const parts = String(name).trim().split(/\s+/).filter(Boolean);
-    if (!parts.length) return '?';
-    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 // Only the hue comes from the name; saturation and lightness are theme tokens,
 // so avatars stay legible against whichever surface they land on.
-function avatarHtml(name, cls) {
-    const h = nameHue(name);
-    const bg = 'linear-gradient(140deg,' +
-        ' hsl(' + h + ' var(--avi-s1) var(--avi-l1)),' +
-        ' hsl(' + ((h + 32) % 360) + ' var(--avi-s2) var(--avi-l2)))';
-    return '<span class="avi ' + (cls || '') + '" style="background:' + bg + '" aria-hidden="true">' +
-        esc(initials(name)) + '</span>';
+// Signed-in person without a Google photo: a plain person glyph, no initials.
+function personGlyph() {
+    return '<span class="person-glyph" aria-hidden="true">' + icon('guest') + '</span>';
 }
 
 /* ---------- roster ---------- */
@@ -1706,11 +970,12 @@ function switchTab(name) {
     state.activeTab = name;
     state.editWeek = null; state.editBuf = null;
     ['season','teams','roster','data'].forEach(t => {
-        document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+        document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
     });
     document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     render();
     if (name === 'data' && state.audit === null) loadAudit();
+    if (name === 'data') loadAccess();
     // Restart the panel's entrance animation on every switch.
     const panel = document.getElementById('tab-' + name);
     panel.classList.remove('tab-panel');
@@ -1718,6 +983,7 @@ function switchTab(name) {
     panel.classList.add('tab-panel');
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+function toggleAllWeeks() { state.showAllWeeks = !state.showAllWeeks; renderSeasonTab(); }
 function setLbSort(mode) { state.lbSort = mode; renderSeasonTab(); }
 function setLbView(mode) { state.lbView = mode; renderSeasonTab(); }
 
@@ -1769,7 +1035,6 @@ function renderTeamsTab() {
         const arg = jsArg(p);
         const on = !!state.shuffle.picked[p];
         return '<div class="roster-item' + (on ? ' picked' : '') + '">' +
-            avatarHtml(p) +
             '<span class="rname">' + nameHtml(p) + guestTag(p) +
             '<span class="lb-sub">' + round2(pts[p] || 0) + ' pts</span></span>' +
             '<button class="mini-toggle go' + (on ? ' on' : '') + '" onclick="toggleShufflePick(' + arg + ')">' +
@@ -1788,7 +1053,7 @@ function renderTeamsTab() {
         tolBtns +
         '<div class="meta" style="margin:10px 0;">' + pickedCount + ' picked</div>' +
         pickList +
-        '<button class="btn green" style="margin-top:14px;" onclick="shuffleMakeTeams()">' + icon('shuffle') + 'Shuffle &amp; make teams</button>' +
+        '<button class="btn" style="margin-top:14px;" onclick="shuffleMakeTeams()">' + icon('shuffle') + 'Shuffle &amp; make teams</button>' +
         (pickedCount ? '<button class="btn subtle" style="margin-top:8px;" onclick="shuffleClearPicks()">Clear picks</button>' : '') +
         '</div>';
 
@@ -1798,17 +1063,9 @@ function renderTeamsTab() {
         const sum = arr => arr.reduce((s, p) => s + (pts[p] || 0), 0);
         const gap = round2(Math.abs(sum(t1) - sum(t2)));
         html += '<div class="card"><h3>' + icon('users') + 'Teams</h3>' +
-            '<div class="matchup">' +
-            '<div class="team t1"><div class="tlabel">Team 1</div>' +
-            '<div class="tscore" style="color:var(--blue)">' + round2(sum(t1)) + '</div>' +
-            '<div class="tplayers">' + playerChips(t1) + '</div></div>' +
-            '<div class="vs">vs</div>' +
-            '<div class="team t2"><div class="tlabel">Team 2</div>' +
-            '<div class="tscore" style="color:var(--red)">' + round2(sum(t2)) + '</div>' +
-            '<div class="tplayers">' + playerChips(t2) + '</div></div>' +
-            '</div>' +
+            teamRowsHtml(t1, round2(sum(t1)), t2, round2(sum(t2)), { unit: 'pts' }) +
             '<div class="score-caption">Season points &middot; gap ' + gap + '</div>' +
-            '<button class="btn green" style="margin-top:14px;" onclick="shuffleMakeTeams()">' + icon('refresh') + 'Shuffle again</button>' +
+            '<button class="btn" style="margin-top:14px;" onclick="shuffleMakeTeams()">' + icon('refresh') + 'Shuffle again</button>' +
             '<button class="btn subtle" style="margin-top:8px;" onclick="shuffleUseForGameDay()">Use these teams for a game day</button>' +
             '</div>';
     }
@@ -1822,7 +1079,6 @@ function renderRosterTab() {
             const arg = jsArg(p);
             const g = isGuest(p);
             return '<div class="roster-item">' +
-                avatarHtml(p) +
                 '<span class="rname">' + nameHtml(p) + guestTag(p) + '</span>' +
                 '<button class="mini-toggle' + (g ? ' on' : '') + '" title="Toggle guest" onclick="toggleGuest(' + arg + ')">Guest</button>' +
                 '<button class="mini-btn" title="Rename" onclick="renameRosterPlayer(' + arg + ')">' + icon('pencil') + '</button>' +
@@ -1831,7 +1087,7 @@ function renderRosterTab() {
         : '<div class="meta">No players yet.</div>';
 
     document.getElementById('tab-roster').innerHTML =
-        '<div class="card"><h3>' + icon('users') + 'Roster (' + state.data.roster.length + ' players' + (guestCount ? ', ' + guestCount + ' guest' + (guestCount > 1 ? 's' : '') : '') + ')</h3>' +
+        '<div class="card"><h3>' + icon('users') + 'Roster<span class="h-count">' + state.data.roster.length + ' players' + (guestCount ? ' · ' + guestCount + ' guest' + (guestCount > 1 ? 's' : '') : '') + '</span></h3>' +
         rosterList +
         '<div class="add-row" style="margin-top:14px;">' +
         '<input id="new-player" type="text" placeholder="Add player name" onkeydown="if(event.key===\'Enter\')addRosterPlayer()">' +
@@ -2106,7 +1362,7 @@ function netChartHtml(season, leaderboard) {
 
 function pastFormHtml() {
     if (!state.showPast) {
-        return '<div class="card"><button class="btn" onclick="togglePastForm()">' + icon('plus') + 'Add a game day</button></div>';
+        return '<div class="add-day wide"><button class="btn" onclick="togglePastForm()">' + icon('plus') + 'Add a game day</button></div>';
     }
     if (state.data.roster.length < 2) {
         return '<div class="card"><h3>' + icon('calendar') + 'Add a game day</h3>' +
@@ -2117,14 +1373,13 @@ function pastFormHtml() {
         const t = state.past.team[p];
         const arg = jsArg(p);
         return '<div class="past-row">' +
-            avatarHtml(p, 'sm') +
             '<span class="past-name" title="' + esc(p) + '">' + nameHtml(p) + '</span>' +
             '<div class="seg2 past-seg">' +
             '<button class="' + (t === 'team1' ? 'on-t1' : '') + '" onclick="setPastTeam(' + arg + ',\'team1\')">T1</button>' +
             '<button class="' + (t === 'team2' ? 'on-t2' : '') + '" onclick="setPastTeam(' + arg + ',\'team2\')">T2</button>' +
             '</div>' +
             (t
-                ? '<input class="past-pts" type="number" step="any" title="Leave blank to use the team score" placeholder="team" value="' + (state.past.points[p] !== undefined ? esc(state.past.points[p]) : '') + '" oninput="setPastPoints(' + arg + ',this.value)">'
+                ? '<input class="past-pts" type="number" step="any" title="Leave blank to use the team score" placeholder="auto" value="' + (state.past.points[p] !== undefined ? esc(state.past.points[p]) : '') + '" oninput="setPastPoints(' + arg + ',this.value)">'
                 : '<span class="past-pts-empty"></span>') +
             '</div>';
     }).join('');
@@ -2143,15 +1398,34 @@ function pastFormHtml() {
         '<label style="margin-top:14px;">Who played &amp; on which team?</label>' +
         rows +
         koEditorHtml('past', pT1, pT2) +
-        '<button class="btn green" style="margin-top:14px;" onclick="savePastDay()">Save game day</button>' +
+        '<button class="btn" style="margin-top:14px;" onclick="savePastDay()">Save game day</button>' +
         '<button class="btn subtle" style="margin-top:8px;" onclick="togglePastForm()">Cancel</button>' +
         '</div>';
 }
 
 // A team's players as small rounded name chips.
-function playerChips(arr) {
+/* Compact team rows: one line per team — colour bar, label, score, names.
+   `opts.trophy` marks the higher score; `opts.unit` labels the score. */
+function teamRowsHtml(t1, s1, t2, s2, opts) {
+    opts = opts || {};
+    const row = (cls, label, score, names, win) =>
+        '<div class="trow ' + cls + (win ? ' win' : '') + '">' +
+        '<span class="tr-team">' + label + '</span>' +
+        '<span class="tr-score">' + score + (opts.unit ? '<small>' + opts.unit + '</small>' : '') + '</span>' +
+        '<span class="tr-names">' + teamNames(names) + '</span>' +
+        (opts.trophy && win ? '<span class="tr-win" title="Won the week">' + icon('trophy') + '</span>' : '<span class="tr-win"></span>') +
+        '</div>';
+    return '<div class="trows">' +
+        row('t1', 'T<span class="tr-long">eam </span>1', s1, t1, s1 > s2) +
+        row('t2', 'T<span class="tr-long">eam </span>2', s2, t2, s2 > s1) + '</div>';
+}
+function teamNames(arr) {
     if (!arr || !arr.length) return '<span class="tp-none">&mdash;</span>';
-    return arr.map(n => '<span class="tp" title="' + esc(n) + '">' + nameHtml(n) + '</span>').join('');
+    return arr.map(n => '<span class="tp" title="' + esc(n) + '">' + nameHtml(n) + '</span>').join(' <span class="tp-sep" aria-hidden="true">·</span> ');
+}
+function weekDate(d) {
+    const t = new Date(d + 'T00:00:00');
+    return isNaN(t) ? d : t.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 // ---------- Leaderboard aggregation ----------
@@ -2221,42 +1495,52 @@ function moveChip(delta, weekLabel, cls) {
         ' place' + (n > 1 ? 's' : '') + ' after ' + weekLabel + '">' + icon('caret', 'mv-i') + n + '</span>';
 }
 
-/* Top three by season points, shown on a gold/silver/bronze plinth.
-   Rendered 2nd–1st–3rd so the leader stands in the middle.
-   `moveFor(player, place)` optionally supplies each one's rank-movement chip. */
-function podiumHtml(byPoints, moveFor) {
+/* Season leaders: the leader on a large gold-tinted card, 2nd and 3rd on
+   quieter cards with silver/bronze rank dots. `moveFor(player, place)` adds
+   each one's rank-movement chip; `meta` is the "after W13" note. */
+function leadersHtml(byPoints, moveFor, meta) {
     const top = byPoints.slice(0, 3);
     if (!top.length) return '';
-    const order = top.length >= 3 ? [top[1], top[0], top[2]]
-                : top.length === 2 ? [top[1], top[0]]
-                : [top[0]];
-    const place = p => byPoints.indexOf(p) + 1;
-    const crowns = { 1: icon('crown'), 2: icon('medal'), 3: icon('medal') };
-    const cells = order.map(p => {
-        const n = place(p);
-        return '<div class="pod p' + n + '">' +
-            '<div class="crown">' + crowns[n] + '</div>' +
-            avatarHtml(p.name, n === 1 ? 'lg' : '') +
-            '<div class="pname" title="' + esc(p.name) + '">' + nameHtml(p.name) + '</div>' +
-            (moveFor ? moveFor(p, n) : '') +
-            '<div class="ppts" style="color:' + (p.points >= 0 ? 'var(--green)' : 'var(--red)') + '">' + round2(p.points) + '</div>' +
-            '<div class="psub">' + p.ppgw.toFixed(1) + ' / week</div>' +
-            '<div class="plinth">' + n + '</div>' +
-            '</div>';
-    }).join('');
-    return '<div class="podium">' +
-        '<div class="podium-title">' + icon('trophy') + 'Season leaders</div>' +
-        '<div class="podium-row">' + cells + '</div>' +
-        '</div>';
+    const pts = p => '<span class="leader-pts' + (p.points < 0 ? ' neg' : '') + '">' + round2(p.points) + '<small>pts</small></span>';
+    const card = (p, n) => {
+        const rank = n === 1
+            ? '<div class="leader-rank">' + icon('crown') + 'Leader</div>'
+            : '<div class="leader-rank"><span class="rank-dot r' + n + '">' + n + '</span>' + (n === 2 ? '2nd' : '3rd') + '</div>';
+        const gap = n === 1 && top[1] ? round2(p.points - top[1].points) : null;
+        return '<article class="leader ' + (n === 1 ? 'first' : 'r' + n) + '">' + rank +
+            '<div class="leader-name" title="' + esc(p.name) + '">' + nameHtml(p.name) + '</div>' +
+            '<div class="leader-stats">' + pts(p) +
+            '<span class="leader-sub">' + p.ppgw.toFixed(1) + ' / week</span>' +
+            (moveFor ? moveFor(p, n) : '') + '</div>' +
+            (gap !== null ? '<div class="leader-gap">' + (gap > 0 ? '+' + gap + ' ahead of ' + esc(top[1].name.split(/\s+/)[0]) : 'Level with ' + esc(top[1].name.split(/\s+/)[0])) + '</div>' : '') +
+            '</article>';
+    };
+    return '<section class="leaders wide" aria-label="Season leaders">' +
+        '<div class="leaders-head"><span class="eyebrow">' + icon('trophy') + 'Season leaders</span>' +
+        (meta ? '<span class="leaders-meta">' + esc(meta) + '</span>' : '') + '</div>' +
+        '<div class="leaders-grid">' + top.map((p, i) => card(p, i + 1)).join('') + '</div></section>';
+}
+
+function skeletonSeasonHtml() {
+    const line = (w, cls) => '<span class="skel ' + (cls || '') + '" style="width:' + w + '"></span>';
+    const leader = n => '<div class="leader ' + (n === 1 ? 'first' : 'r' + n) + ' is-skel">' + line('38%', 'sm') + line(n === 1 ? '62%' : '70%', 'lg') + line(n === 1 ? '44%' : '50%') + '</div>';
+    let rows = '';
+    for (let i = 0; i < 6; i++) rows += '<div class="skel-row">' + line('22px', 'dot') + line((52 - i * 4) + '%') + line('40px', 'push') + '</div>';
+    return '<section class="leaders wide" aria-busy="true" aria-label="Loading season">' +
+        '<div class="leaders-head">' + line('110px', 'sm') + '</div>' +
+        '<div class="leaders-grid">' + leader(1) + leader(2) + leader(3) + '</div></section>' +
+        '<div class="card wide" aria-hidden="true">' + line('150px', 'lg') + '<div style="height:12px"></div>' + rows + '</div>';
 }
 
 function renderSeasonTab() {
     const season = state.data.season;
-    let html = pastFormHtml();
+    let html = accessBannerHtml() + pastFormHtml();
 
-    if (season.length === 0) {
+    if (season.length === 0 && state.loading) {
+        html += skeletonSeasonHtml();
+    } else if (season.length === 0) {
         html += '<div class="card"><div class="empty"><div class="big">' + icon('trophy') + '</div>' +
-            '<strong style="display:block;color:var(--text);font-size:15px;">No game days yet</strong></div></div>';
+            '<strong class="empty-title">No game days yet</strong></div></div>';
     } else {
         // Per-player aggregates
         const stats = seasonStats(season);
@@ -2281,10 +1565,11 @@ function renderSeasonTab() {
         const deltaFrom = (map, name, place) => !showMove ? undefined : (map[name] ? map[name] - place : null);
 
         if (leaderboard.length) {
-            // The podium always ranks by points, whatever column the table is sorted on.
+            // The leaders always rank by points, whatever column the table is sorted on.
             const byPoints = leaderboard.slice().sort((a, b) =>
                 (b.points - a.points) || ((b.kings || 0) - (a.kings || 0)) || (b.ppgw - a.ppgw) || a.name.localeCompare(b.name));
-            html += podiumHtml(byPoints, (p, n) => moveChip(deltaFrom(prevPtsRank, p.name, n), wkLabel, 'pmove'));
+            html += leadersHtml(byPoints, (p, n) => moveChip(deltaFrom(prevPtsRank, p.name, n), wkLabel, 'lmove'),
+                lastWk ? 'After ' + wkLabel + ' · ' + auditDay(lastWk.date) : '');
 
             const view = ['weekly', 'chart', 'net'].includes(state.lbView) ? state.lbView : 'ranking';
             // Clickable, sortable header cell. Active column shows a caret.
@@ -2307,7 +1592,6 @@ function renderSeasonTab() {
                     '<tr>' +
                     '<td class="col-name"><div class="name-cell">' +
                     '<span class="lb-rank ' + (i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '') + '">' + (i + 1) + '</span>' +
-                    avatarHtml(p.name, 'sm') +
                     '<span class="nm"><span class="nt"><span>' + nameHtml(p.name) + '</span>' + guestTag(p.name) +
                     moveChip(deltaFrom(prevRank, p.name, i + 1), wkLabel) + '</span>' +
                     '<span class="lb-sub">' + p.roundWins + ' wins \u00b7 ' + p.weeks + ' wks</span></span>' +
@@ -2315,9 +1599,9 @@ function renderSeasonTab() {
                     '<td class="' + (sortBy === 'kings' ? 'sorted' : '') + '">' + (p.kings || 0) + '</td>' +
                     '<td class="' + (sortBy === 'jokers' ? 'sorted' : '') + '">' + (p.jokers || 0) + '</td>' +
                     '<td class="' + (sortBy === 'crossed' ? 'sorted' : '') + '">' + (p.crossed || 0) + '</td>' +
-                    '<td class="' + (sortBy === 'net' ? 'sorted' : '') + '" style="color:' + (netOf(p) >= 0 ? 'var(--green)' : 'var(--red)') + '">' + netOf(p) + '</td>' +
+                    '<td class="' + (sortBy === 'net' ? 'sorted' : '') + '" style="color:' + (netOf(p) > 0 ? 'var(--green)' : netOf(p) < 0 ? 'var(--red)' : 'var(--muted)') + '">' + netOf(p) + '</td>' +
                     '<td class="' + (sortBy === 'ppgw' ? 'sorted' : '') + '">' + p.ppgw.toFixed(1) + '</td>' +
-                    '<td class="lb-pts-cell ' + (sortBy === 'points' ? 'sorted' : '') + '" style="color:' + (p.points >= 0 ? 'var(--green)' : 'var(--red)') + '">' + round2(p.points) + '</td>' +
+                    '<td class="lb-pts-cell ' + (sortBy === 'points' ? 'sorted' : '') + '" style="color:' + (p.points >= 0 ? 'var(--text)' : 'var(--red)') + '">' + round2(p.points) + '</td>' +
                     '</tr>').join('') +
                 '</tbody></table></div>' +
                 (showMove
@@ -2345,16 +1629,15 @@ function renderSeasonTab() {
                         if (!c) return '<td class="wk-empty">\u2013</td>';
                         total += c.base;
                         const col = c.base > 0 ? 'var(--green)' : c.base < 0 ? 'var(--red)' : 'var(--muted)';
-                        return '<td style="color:' + col + ';font-weight:700">' + round2(c.base) + '</td>';
+                        return '<td class="wk-pts" style="color:' + col + '">' + round2(c.base) + '</td>';
                     }).join('');
-                    return '<tr><td class="col-name"><div class="name-cell">' + avatarHtml(pl.name, 'sm') +
-                        '<span class="nm"><span class="nt"><span>' + nameHtml(pl.name) + '</span>' + guestTag(pl.name) + '</span></span></div></td>' +
-                        cells + '<td class="lb-pts-cell" style="color:' + (total >= 0 ? 'var(--green)' : 'var(--red)') + '">' + round2(total) + '</td></tr>';
+                    return '<tr><td class="col-name"><div class="name-cell">' + '<span class="nm"><span class="nt"><span>' + nameHtml(pl.name) + '</span>' + guestTag(pl.name) + '</span></span></div></td>' +
+                        cells + '<td class="lb-pts-cell" style="color:' + (total >= 0 ? 'var(--text)' : 'var(--red)') + '">' + round2(total) + '</td></tr>';
                 }).join('') +
                 '</tbody></table></div>' +
                 '';
 
-            html += '<div class="card"><h3>' + icon('trophy') + 'Player leaderboard</h3>' +
+            html += '<div class="card wide"><h3>' + icon('trophy') + 'Player leaderboard</h3>' +
                 '<div class="lb-view">' +
                 '<button class="' + (view === 'ranking' ? 'on' : '') + '" onclick="setLbView(\'ranking\')">Ranking</button>' +
                 '<button class="' + (view === 'weekly' ? 'on' : '') + '" onclick="setLbView(\'weekly\')">Weekly</button>' +
@@ -2373,9 +1656,9 @@ function renderSeasonTab() {
             const ko = w.koRounds || [];
             return n + (w.manual && ko.length ? ko.length : (w.rounds || []).length);
         }, 0);
-        const lastDate = season.length ? season[season.length - 1].date : '';
+        const lastDate = season.length ? weekDate(season[season.length - 1].date) : '';
         const tile = (v, l, cls, ic) => '<div class="stat-tile ' + cls + '"><div class="sv">' + (ic ? icon(ic) : '') + '<span>' + v + '</span></div><div class="sl">' + l + '</div></div>';
-        html += '<div class="card"><h3>' + icon('barChart') + 'Season stats</h3>' +
+        html += '<div class="card wide stats-card"><h3>' + icon('barChart') + 'Season stats</h3>' +
             '<div class="stat-grid">' +
             tile(season.length, 'Game days', 'blue', 'calendar') +
             tile(leaderboard.length, 'Players', 'green', 'users') +
@@ -2385,54 +1668,47 @@ function renderSeasonTab() {
             (lastDate ? '<div class="hint" style="text-align:center;">Last game day &middot; ' + esc(lastDate) + '</div>' : '') +
             '</div>';
 
-        const winIcon = icon('trophy', 'i-win');
-        for (let i = season.length - 1; i >= 0; i--) {
+        // Latest weeks first; older ones fold away behind "Show earlier weeks".
+        const RECENT_WEEKS = 4;
+        const oldest = state.showAllWeeks ? 0 : Math.max(0, season.length - RECENT_WEEKS);
+        for (let i = season.length - 1; i >= oldest; i--) {
             const w = season[i];
             const rounds = w.rounds || [];
             const t1r = rounds.filter(r => r.winner === 'team1').length;
             const t2r = rounds.filter(r => r.winner === 'team2').length;
             const players = w.players || { team1: [], team2: [] };
-            const t1names = playerChips(players.team1);
-            const t2names = playerChips(players.team2);
             const s1 = w.manual ? w.teamScores.team1 : t1r;
             const s2 = w.manual ? w.teamScores.team2 : t2r;
 
             const ko = w.koRounds || [];
             let koLine = '';
             if (ko.length) {
-                const lines = ko.map((r, ri) => {
-                    const kingTeam = r.winner === 'team1' ? 'Team 1' : 'Team 2';
-                    const kingCls = r.winner === 'team1' ? 'ko-t1' : 'ko-t2';
+                const parts = ko.map((r, ri) => {
+                    const t = r.winner === 'team1' ? '<b class="ko-t1">Team 1</b>' : '<b class="ko-t2">Team 2</b>';
                     const lifted = (r.crossed || []).length
-                        ? '<span class="ko-lift">' + iconCrossed(true) + ' ' + r.crossed.map(esc).join(', ') + '</span>'
+                        ? ' <span class="ko-lift" title="Lifted their Joker">' + iconCrossed(true) + r.crossed.map(esc).join(', ') + '</span>'
                         : '';
-                    return '<div class="ko-line"><span class="ko-rn">Round ' + (ri + 1) + '</span>' +
-                        iconKing('i-sm') +
-                        '<span class="' + kingCls + '">' + kingTeam + '</span>' + lifted + '</div>';
+                    return '<span class="ko-part">' + (ko.length > 1 ? '<span class="ko-rn">R' + (ri + 1) + '</span>' : '') + t + lifted + '</span>';
                 }).join('');
-                koLine = '<div class="ko-summary"><div class="ko-summary-title">' + ko.length + '× 12-0 rounds</div>' + lines + '</div>';
+                koLine = '<div class="ko-compact">' + iconKing('i-sm') + '<span class="ko-label">12-0</span>' + parts + '</div>';
             }
 
             const editing = state.editWeek === i;
-            html += '<div class="card">' +
+            html += '<div class="card week">' +
                 '<div class="week-head">' +
                 '<span class="wk-no"><span class="wk-chip">W' + w.week + '</span>' +
-                '<span class="wk-date">' + esc(w.date) + '</span></span>' +
-                '<span class="wk-right">' +
-                (editing ? '' : '<button class="btn small subtle" onclick="editWeekOpen(' + i + ')">' + icon('pencil') + 'Edit points</button>') +
-                '</span></div>' +
-                '<div class="matchup">' +
-                '<div class="team t1"><div class="tlabel">' + (s1 > s2 ? winIcon : '') + 'Team 1</div>' +
-                '<div class="tscore" style="color:var(--blue)">' + s1 + '</div>' +
-                '<div class="tplayers">' + t1names + '</div></div>' +
-                '<div class="vs">vs</div>' +
-                '<div class="team t2"><div class="tlabel">' + (s2 > s1 ? winIcon : '') + 'Team 2</div>' +
-                '<div class="tscore" style="color:var(--red)">' + s2 + '</div>' +
-                '<div class="tplayers">' + t2names + '</div></div>' +
+                '<span class="wk-date">' + esc(weekDate(w.date)) + '</span></span>' +
+                (editing ? '' : '<button class="mini-btn" title="Edit points" aria-label="Edit points for week ' + w.week + '" onclick="editWeekOpen(' + i + ')">' + icon('pencil') + '</button>') +
                 '</div>' +
+                teamRowsHtml(players.team1, s1, players.team2, s2, { trophy: true }) +
                 koLine +
                 (editing ? weekEditHtml(w) : '') +
                 '</div>';
+        }
+        const hidden = oldest;
+        if (season.length > RECENT_WEEKS) {
+            html += '<div class="more-weeks wide"><button class="btn ghost" onclick="toggleAllWeeks()">' +
+                (state.showAllWeeks ? 'Show fewer weeks' : 'Show ' + hidden + ' earlier week' + (hidden === 1 ? '' : 's')) + '</button></div>';
         }
     }
     document.getElementById('tab-season').innerHTML = html;
@@ -2449,8 +1725,8 @@ function weekEditHtml(w) {
         : '';
     const rows = weekPlayers(w).map(p => {
         const arg = jsArg(p);
-        const ph = isManual ? 'team' : '0';
-        return '<div class="tally-row">' + avatarHtml(p, 'sm') + '<span class="tname">' + nameHtml(p) + '</span>' +
+        const ph = isManual ? 'auto' : '0';
+        return '<div class="tally-row">' + '<span class="tname">' + nameHtml(p) + '</span>' +
             '<input type="number" step="any" placeholder="' + ph + '" value="' + esc(state.editBuf.points[p] || '') + '" oninput="setEditPoints(' + arg + ', this.value)"></div>';
     }).join('');
     return '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--hair);">' +
@@ -2459,7 +1735,7 @@ function weekEditHtml(w) {
         koEditorHtml('edit', w.players.team1 || [], w.players.team2 || []) +
         '<div class="row" style="margin-top:10px;">' +
         '<button class="btn subtle" onclick="editWeekCancel()">Cancel</button>' +
-        '<button class="btn blue" onclick="editWeekSave()">Save changes</button>' +
+        '<button class="btn" onclick="editWeekSave()">Save changes</button>' +
         '</div></div>';
 }
 
@@ -2524,27 +1800,28 @@ function renderDataTab() {
         '</div></div>' +
         '<div class="card"><h3>' + icon('download') + 'Backup and restore</h3>' +
         '<div class="row">' +
-        '<button class="btn green" onclick="exportData()">' + icon('download') + 'Export JSON</button>' +
-        '<button class="btn blue" onclick="document.getElementById(\'import-file\').click()">' + icon('upload') + 'Import JSON</button>' +
+        '<button class="btn subtle" onclick="exportData()">' + icon('download') + 'Export JSON</button>' +
+        '<button class="btn subtle" onclick="document.getElementById(\'import-file\').click()">' + icon('upload') + 'Import JSON</button>' +
         '</div>' +
         '<input id="import-file" type="file" accept=".json" onchange="importData(event)" style="display:none;">' +
         '</div>' +
+        accessCardHtml() +
         '<div class="card"><h3>' + icon('calendar') + 'History</h3>' +
         auditHtml() +
-        '<button class="btn subtle" style="margin-top:12px;" onclick="loadAudit(true)">' + icon('refresh') +
+        '<button class="btn ghost" style="margin-top:8px;" onclick="loadAudit(true)">' + icon('refresh') +
         (state.auditBusy ? 'Refreshing…' : 'Refresh') + '</button>' +
-        '<div class="hint">What changed, when, and which device said it was them. ' +
+        '<div class="hint">What changed, when, and who signed in to make the change. ' +
         'Built on the server from each save, so changes made on any phone show up here.</div></div>' +
         '<div class="card"><h3>' + icon('copy') + 'Raw data</h3>' +
         '<textarea readonly>' + esc(JSON.stringify(state.data, null, 2)) + '</textarea>' +
-        '<button class="btn subtle" style="margin-top:10px;" onclick="copyJson()">' + icon('copy') + 'Copy to clipboard</button></div>' +
+        '<button class="btn ghost" style="margin-top:6px;" onclick="copyJson()">' + icon('copy') + 'Copy to clipboard</button></div>' +
         '<div class="card"><h3>' + icon('logOut') + 'Account</h3>' +
         '<div class="roster-list"><div class="roster-item">' +
-        (getWho() ? avatarHtml(getWho()) : '') +
-        '<span class="rname">' + (getWho() ? nameHtml(getWho()) : '<span class="meta">Nobody set</span>') + '</span>' +
-        '<button class="mini-btn" title="Change who this device is" onclick="askWho()">' + icon('pencil') + '</button>' +
+        (getWho() ? (getPicture() ? '<img class="uc-pic lg" src="' + esc(getPicture()) + '" alt="" referrerpolicy="no-referrer">' : personGlyph()) : '') +
+        '<span class="rname">' + (getWho() ? nameHtml(getWho()) : '<span class="meta">Not signed in</span>') +
+        (getEmail() ? '<span class="meta"> · ' + esc(getEmail()) + '</span>' : '') + '</span>' +
         '</div></div>' +
-        '<div class="hint">Changes from this device are logged under this name.</div>' +
+        '<div class="hint">Signed in with Google. Your changes show under this name in the History.</div>' +
         '<button class="btn danger" style="margin-top:12px;" onclick="logout()">' + icon('logOut') + 'Sign out</button></div>';
 }
 
@@ -2553,6 +1830,7 @@ function render() {
     if (state.activeTab === 'teams') renderTeamsTab();
     if (state.activeTab === 'roster') renderRosterTab();
     if (state.activeTab === 'data') renderDataTab();
+    renderUserChip();
 }
 
 applyTheme();

@@ -1,0 +1,2627 @@
+/* ==========================================================================
+   Fifty Six League — global stylesheet
+   Kasavu theme: ivory and jade, edged in gold — a Kerala card table.
+
+   Colour rules (every colour on the page comes from a token below):
+     jade      actions, the selected tab, chosen options     --btn-*, --primary, --select-*
+     gold      winners only: season leader, crowns, medals    --gold, --medal-*, --kasavu-*
+     blue/terracotta  Team 1 / Team 2                         --team1, --team2, --tint-team*
+     green/red points gained / lost (red never means a team)   --green, --red
+     ink       everything else, on ivory                      --text, --muted, --hair
+   Nothing outside this token section may use a raw hex/rgb value.
+
+   Contents
+     1. Tokens      fonts, type scale, radii, controls, colours (light + dark)
+     2. Base        page, layout, typography
+     3. Components  header, tabs, cards, buttons, inputs, chips, avatars, tables…
+     4. Views       season, teams, roster, data, sign-in, account menu
+     5. Responsive  phone landscape, tablet, desktop; motion preferences
+   ========================================================================== */
+
+/* 1. Tokens ================================================================= */
+:root {
+    /* Fonts: one text face, one display face for headings and scores */
+    --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --display: 'Bricolage Grotesque', var(--font);
+    --num: var(--font);
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Type scale */
+    --fs-4xs: 9px;
+    --fs-3xs: 10px;
+    --fs-2xs: 11px;
+    --fs-xs: 12px;
+    --fs-sm: 13px;
+    --fs-md: 14px;
+    --fs-base: 15px;
+    --fs-lg: 16px;      /* also the input size: 16px stops iOS zooming on focus */
+    --fs-xl: 17px;
+    --fs-2xl: 20px;
+    --fs-3xl: 24px;
+    --fs-display: 40px;   /* the season leader's points */
+
+    /* Radii */
+    --r-2xl: 28px;
+    --r-xl: 24px;
+    --r-lg: 20px;
+    --r: 15px;
+    --r-sm: 11px;
+    --r-control: 14px;      /* buttons, inputs, pickers */
+    --r-control-sm: 10px;   /* small buttons, icon buttons, segments */
+    --r-pill: 999px;        /* chips, toggles, tab dock */
+
+    /* Controls: every button-like element reads these */
+    --tap: 44px;
+    --control-hover: var(--tint-neutral);
+    --select-bg: var(--tint-green);
+    --select-fg: var(--primary);
+    --select-edge: color-mix(in srgb, var(--strong-2) 50%, transparent);
+    --focus-ring: var(--strong-2);
+
+    /* Layout & motion */
+    --maxw: 640px;
+    --ease: cubic-bezier(.2,.7,.3,1);
+
+    /* Fixed colours, the same in both themes: the playing-card face, gold card edges, drop shadows */
+    --card-face: #fffdf6;
+    --card-face-2: #f1e7cf;
+    --card-ink: #0d5c47;
+    --card-edge: rgba(196,145,15,.55);
+    --card-edge-inner: rgba(196,145,15,.45);
+    --card-drop: rgba(0,0,0,.28);
+    --band-highlight: rgba(255,255,255,.55);
+    --band-shadow: rgba(0,0,0,.18);
+    --hdr-watermark: rgba(255,233,168,.07);
+    --btn-drop: rgba(0,0,0,.14);
+    --seg-drop: rgba(0,0,0,.12);
+    --seg-edge: rgba(0,0,0,.04);
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    /* Page & surfaces */
+    --bg: #f5efe1;
+    --blob-1: #f2c45a;
+    --blob-2: #7cc4a8;
+    --blob-3: #f0a07c;
+    --glass: rgba(255,252,244,.68);
+    --glass-solid: #fffbf2;
+    --edge: rgba(255,255,255,.85);
+    --hair: rgba(70,52,12,.11);
+    --field: rgba(255,253,247,.62);
+    --field-on: rgba(255,255,255,.95);
+
+    /* Text */
+    --text: #17211c;
+    --text-2: #3a463e;
+    --muted: #6e6c5e;
+
+    /* Brand: jade for actions and selection, gold (kasavu) for winners and the woven band */
+    --primary: #0d5c47;
+    --strong-2: #1d9171;
+    --strong-fg: #fff;
+    --kasavu-1: #f7d77a;
+    --kasavu-2: #c4910f;
+    --kasavu-3: #8a5f05;
+    --sorted-bg: rgba(14,106,81,.08);
+
+    /* Buttons & controls */
+    --btn-bg: #0e6a51;
+    --btn-bg-hover: #0b5a44;
+    --btn-fg: #fffdf6;
+    --seg-on: #fffdf6;
+
+    /* Meaning colours: blue/red = Team 1/Team 2, green/red = points up/down */
+    --blue: #1e62a6;
+    --red: #cf3f55;
+    --green: #2d9a55;
+    --accent: #dc8410;
+    --violet: #7a48c2;
+    --gold: #c4910f;
+    --tint-red: rgba(207,63,85,.12);
+    --tint-green: rgba(45,154,85,.14);
+    --tint-amber: rgba(220,132,16,.15);
+    --tint-neutral: rgba(70,52,12,.06);
+    --on-red: #ad2c42;
+    --on-green: #1d7a42;
+    --on-amber: #9a5a06;
+    --on-accent: #ffffff;
+
+    /* Teams: peacock blue vs terracotta (Kerala palette; colour-blind safe, and
+       distinct from jade actions and from red = points lost) */
+    --team1: #2563a3;
+    --team2: #b4532a;
+    --tint-team1: rgba(37,99,163,.11);
+    --tint-team2: rgba(180,83,42,.11);
+    --on-team1: #1d4f84;
+    --on-team2: #8f3f1d;
+
+    /* Gloss on solid fills */
+
+    /* Header (jade felt) */
+    --hdr-1: #073428;
+    --hdr-2: #0d5c47;
+    --hdr-3: #1a8a6b;
+    --hdr-fg: #fffaf0;
+    --hdr-glass: rgba(255,248,225,.14);
+    --hdr-glass-2: rgba(255,248,225,.32);
+    --hdr-edge: rgba(255,226,150,.32);
+
+    /* Medals (leader rank dots, rank pills, chart discs) */
+    --medal-1ink: #5f4204;
+    --medal-1flat: #e8b60d;
+    --medal-2ink: #414b58;
+    --medal-2flat: #c2cbd8;
+    --medal-3ink: #5b330d;
+    --medal-3flat: #cd8f56;
+    --medal-ring: rgba(255,255,255,.65);
+
+    /* Toast */
+    --toast-bg: #17211c;
+    --toast-fg: #fffaf0;
+
+    /* Shadows */
+    --sh-col: rgba(40,30,6,.28);
+    --sh-sm: 0 1px 2px rgba(40,30,6,.05), 0 4px 14px rgba(40,30,6,.06);
+    --sh-md: 0 10px 30px rgba(60,44,8,.10), 0 2px 8px rgba(60,44,8,.05);
+    --sh-lg: 0 22px 54px rgba(30,40,30,.20), 0 4px 12px rgba(30,40,30,.08);
+
+    /* Charts (series palette read by the SVG builders) */
+    --chart-plot: rgba(255,252,244,.55);
+    --chart-stripe: #17211c;
+    --chart-dot-ring: #ffffff;
+    --chart-shadow: #10180f;
+    --chart-pos: #2d9a55;
+    --chart-neg: #cf3f55;
+    --c-mute: #c2c6cc;
+    --c-pill-mute: #6b7280;
+    --chart-pill-ink: #ffffff;
+    --c1: #1e62a6;
+    --c2: #1d9171;
+    --c3: #e09a00;
+    --c4: #5c8a1e;
+    --c5: #7a48c2;
+    --c6: #cf3f55;
+    --c7: #e2779e;
+    --c8: #e5672c;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Page & surfaces */
+    --bg: #08120e;
+    --blob-1: #0f5a43;
+    --blob-2: #6b4a0e;
+    --blob-3: #173b52;
+    --glass: rgba(22,38,31,.60);
+    --glass-solid: #12211b;
+    --edge: rgba(255,236,180,.12);
+    --hair: rgba(255,245,220,.09);
+    --field: rgba(255,245,220,.06);
+    --field-on: rgba(255,245,220,.11);
+
+    /* Text */
+    --text: #f1f0e6;
+    --text-2: #cdd3c6;
+    --muted: #949f93;
+
+    /* Brand: jade for actions and selection, gold (kasavu) for winners and the woven band */
+    --primary: #7fdcb7;
+    --strong-2: #1fa07c;
+    --strong-fg: #fff;
+    --kasavu-1: #ffe08a;
+    --kasavu-2: #d6a21e;
+    --kasavu-3: #7a5306;
+    --sorted-bg: rgba(127,220,183,.09);
+
+    /* Buttons & controls */
+    --btn-bg: #1a8f6d;
+    --btn-bg-hover: #1fa07c;
+    --btn-fg: #f4fff9;
+    --seg-on: rgba(255,245,220,.13);
+
+    /* Meaning colours: blue/red = Team 1/Team 2, green/red = points up/down */
+    --blue: #6aa8f0;
+    --red: #f47a8e;
+    --green: #5fd38d;
+    --accent: #f5ab3c;
+    --violet: #b394f5;
+    --gold: #f0c24b;
+    --tint-red: rgba(244,122,142,.15);
+    --tint-green: rgba(95,211,141,.14);
+    --tint-amber: rgba(245,171,60,.16);
+    --tint-neutral: rgba(255,245,220,.07);
+    --on-red: #ffb0bd;
+    --on-green: #9ae8b9;
+    --on-amber: #ffd27e;
+    --on-accent: #ffffff;
+
+    /* Teams: peacock blue vs terracotta */
+    --team1: #6aa6e6;
+    --team2: #e48d64;
+    --tint-team1: rgba(106,166,230,.15);
+    --tint-team2: rgba(228,141,100,.15);
+    --on-team1: #a8cbf3;
+    --on-team2: #f4bd9f;
+
+    /* Gloss on solid fills */
+
+    /* Header (jade felt) */
+    --hdr-1: #04201a;
+    --hdr-2: #0a4535;
+    --hdr-3: #12684f;
+    --hdr-fg: #fffaf0;
+    --hdr-glass: rgba(255,240,200,.10);
+    --hdr-glass-2: rgba(255,240,200,.22);
+    --hdr-edge: rgba(255,220,140,.22);
+
+    /* Medals (leader rank dots, rank pills, chart discs) */
+    --medal-1ink: #3a2802;
+    --medal-1flat: #e0ae1c;
+    --medal-2ink: #23292f;
+    --medal-2flat: #b6c0cd;
+    --medal-3ink: #331904;
+    --medal-3flat: #c08150;
+    --medal-ring: rgba(255,255,255,.45);
+
+    /* Toast */
+    --toast-bg: #f1ecdc;
+    --toast-fg: #0b1a14;
+
+    /* Shadows */
+    --sh-col: rgba(0,0,0,.6);
+    --sh-sm: 0 1px 2px rgba(0,0,0,.45);
+    --sh-md: 0 10px 30px rgba(0,0,0,.5);
+    --sh-lg: 0 22px 56px rgba(0,0,0,.62);
+
+    /* Charts (series palette read by the SVG builders) */
+    --chart-plot: rgba(255,245,220,.045);
+    --chart-stripe: #ffffff;
+    --chart-dot-ring: #12211b;
+    --chart-shadow: #000000;
+    --chart-pos: #5fd38d;
+    --chart-neg: #f47a8e;
+    --c-mute: #5c6780;
+    --c-pill-mute: #9aa5bd;
+    --chart-pill-ink: #0b1020;
+    --c1: #6aa8f0;
+    --c2: #3fd1a4;
+    --c3: #f0c24b;
+    --c4: #9bd35a;
+    --c5: #b394f5;
+    --c6: #f47a8e;
+    --c7: #f5a0c5;
+    --c8: #f7995c;
+}
+
+/* 2–5. Base, components, views, responsive ================================ */
+
+/* ============================================================
+   Base + the colour field the glass refracts
+   ============================================================ */
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+html {
+    -webkit-text-size-adjust: 100%;
+}
+body {
+    font-family: var(--font);
+    background: var(--bg);
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-base);
+    line-height: 1.45;
+    letter-spacing: -.01em;
+    /* Jakarta ships these on by default: ;
+    contextual alternates are the only
+       ones worth keeping for UI text. */
+    font-feature-settings: 'calt' 1;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+}
+/* Soft colour blooms sit behind everything so the glass has something to pick up. */
+body::before {
+    content: '';
+    position: fixed;
+    inset: -10%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(38vmax 30vmax at 12% -4%, var(--blob-1), transparent 62%),
+        radial-gradient(34vmax 28vmax at 96% 12%, var(--blob-2), transparent 60%),
+        radial-gradient(40vmax 32vmax at 46% 104%, var(--blob-3), transparent 62%);
+    opacity: .42;
+    filter: blur(28px);
+}
+:root[data-theme="dark"] body::before {
+    opacity: .6;
+}
+/* A faint diagonal weave, like handloom cotton. */
+.container {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 max(12px, env(safe-area-inset-left)) 12px max(12px, env(safe-area-inset-right));
+}
+::selection {
+    background: var(--select-bg);
+}
+/* Headings: one family throughout, separated from body copy by weight and
+   tighter tracking rather than by a second typeface. */
+h1, h2, h3, .brand-text h1, .card h3, .login-box h2, .week-head .wk-no, .brand-mark, .login-box .logo, .stat-tile .sv {
+    font-family: var(--display);
+    font-optical-sizing: auto;
+}
+h1, h2, h3 {
+    letter-spacing: -.02em;
+}
+/* Every numeric surface gets even-width digits so columns and scores don't
+   shift as the values change. */
+.lb-rank, .lb-pts, .stat-tile .sv, .wk-chip, .lb-table td, .lb-table th, .past-pts, .tally-row input, .login-box .logo, .brand-mark {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+}
+/* Shared glass recipe: translucent fill, hairline edge, specular top,
+   and an angular sheen across the upper-left shoulder. */
+.glass {
+    position: relative;
+    background: var(--glass-solid);
+    border: 1px solid var(--edge);
+    box-shadow: var(--sh-md), inset 0 -1px 0 var(--hair);
+}
+.glass > * {
+    position: relative;
+}
+/* ============================================================
+   Header
+   ============================================================ */
+.hero {
+    position: relative;
+    overflow: hidden;
+    margin: 0 0 14px;
+    padding: calc(11px + env(safe-area-inset-top)) 12px 13px;
+    border-radius: 0 0 var(--r-2xl) var(--r-2xl);
+    color: var(--hdr-fg);
+    box-shadow: var(--sh-md);
+    background: linear-gradient(135deg, var(--hdr-1), var(--hdr-2) 60%, var(--hdr-3));
+    padding-bottom: 19px;
+}
+/* The kasavu band: a woven gold border with a thin inner stripe. */
+.hero::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--band-highlight) 50%, transparent) 0 1px / 100% 1px no-repeat,
+        repeating-linear-gradient(90deg, var(--kasavu-1) 0 6px, var(--kasavu-2) 6px 9px, var(--kasavu-1) 9px 14px),
+        linear-gradient(180deg, var(--kasavu-1), var(--kasavu-3));
+    background-blend-mode: normal, multiply, normal;
+    box-shadow: 0 -1px 0 var(--band-shadow);
+}
+/* Angular specular sweep across the header glass. */
+/* Oversized spade watermark on the header felt (colour from --hdr-watermark). */
+.hero-mark {
+    position: absolute;
+    right: -26px;
+    top: -18px;
+    width: 150px;
+    height: 150px;
+    pointer-events: none;
+    background: var(--hdr-watermark);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4C50 4 8 38 8 61c0 17 19 26 36 13-2 10-6 18-15 22h42c-9-4-13-12-15-22 17 13 36 4 36-13C92 38 50 4 50 4z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4C50 4 8 38 8 61c0 17 19 26 36 13-2 10-6 18-15 22h42c-9-4-13-12-15-22 17 13 36 4 36-13C92 38 50 4 50 4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 max(4px, env(safe-area-inset-left)) 0 max(4px, env(safe-area-inset-right));
+}
+.hero-top {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+.brand-mark {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display);
+    font-weight: 800;
+    color: var(--card-ink);
+    background: linear-gradient(170deg, var(--card-face), var(--card-face-2));
+    border: 1px solid var(--card-edge);
+    box-shadow: 0 6px 16px var(--card-drop), inset 0 0 0 3px var(--card-face), inset 0 0 0 4px var(--card-edge-inner);
+    transform: rotate(-7deg);
+    position: relative;
+    width: 36px;
+    height: 44px;
+    border-radius: 9px;
+    font-size: var(--fs-xl);
+    letter-spacing: -.8px;
+}
+.brand-text {
+    min-width: 0;
+    flex: 1;
+}
+.brand-text h1 {
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--display);
+    font-size: var(--fs-2xl);
+    font-weight: 750;
+    letter-spacing: -.5px;
+}
+.brand-text p {
+    margin: 1px 0 0;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    opacity: .82;
+    letter-spacing: .2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.icon-btn {
+    box-shadow: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    color: var(--hdr-fg);
+    cursor: pointer;
+    transition: transform .16s var(--ease), background .2s;
+}
+.icon-btn:active {
+    transform: scale(.9);
+    background: var(--hdr-glass-2);
+}
+/* ============================================================
+   Floating glass tab dock
+   ============================================================ */
+.tabbar {
+    position: fixed;
+    z-index: 100;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(11px + env(safe-area-inset-bottom));
+    width: min(calc(100% - 22px), 560px);
+    display: flex;
+    gap: 3px;
+    padding: 7px;
+    border-radius: var(--r-2xl);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    backdrop-filter: blur(30px) saturate(200%);
+    border: 1px solid var(--edge);
+    box-shadow: var(--sh-lg);
+}
+.tabbar button {
+    position: relative;
+    flex: 1;
+    min-height: var(--tap);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    border-radius: var(--r-lg);
+    padding: 7px 2px;
+    font-family: inherit;
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: .1px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .22s, background .22s, transform .16s var(--ease);
+}
+.tabbar button .i {
+    width: 21px;
+    height: 21px;
+    vertical-align: 0;
+    transition: transform .26s var(--ease);
+}
+.tabbar button:active {
+    transform: scale(.94);
+}
+.tabbar button.active {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--btn-bg) 30%, transparent);
+}
+.tabbar button.active .i {
+    transform: translateY(-1px) scale(1.06);
+}
+/* ============================================================
+   Cards & typography
+   ============================================================ */
+.card {
+    position: relative;
+    background: var(--glass-solid);
+    border: 1px solid var(--edge);
+    border-radius: var(--r-xl);
+    padding: 17px;
+    margin-bottom: 12px;
+    box-shadow: var(--sh-md);
+    border-color: color-mix(in srgb, var(--kasavu-2) 14%, var(--edge));
+}
+.card > * {
+    position: relative;
+}
+.card h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 13px;
+    color: var(--text);
+    font-family: var(--display);
+    font-size: var(--fs-xl);
+    font-weight: 750;
+    letter-spacing: -.3px;
+}
+/* Angular accent notch instead of a plain bar. */
+.card h3::before {
+    content: '';
+    width: 5px;
+    height: 17px;
+    flex-shrink: 0;
+    clip-path: polygon(0 0, 100% 12%, 100% 100%, 0 88%);
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--kasavu-1), var(--kasavu-2) 60%, var(--kasavu-3));
+}
+.card h3 .i {
+    color: var(--muted);
+}
+label {
+    display: block;
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.meta {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+}
+.hint {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+}
+.empty {
+    text-align: center;
+    padding: 30px 16px;
+    color: var(--muted);
+}
+.empty .big {
+    margin-bottom: 12px;
+}
+.empty .big .i {
+    width: 46px;
+    height: 46px;
+    color: var(--strong-2);
+    opacity: .55;
+}
+.tab-panel {
+    animation: riseIn .36s var(--ease) both;
+}
+@keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* ============================================================
+   Icons
+   ============================================================ */
+.i {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: -4px;
+}
+.i-xs {
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+}
+.i-sm {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+}
+.i-lg {
+    width: 24px;
+    height: 24px;
+    vertical-align: -5px;
+}
+.i-king {
+    color: var(--gold);
+}
+.i-joker {
+    color: var(--violet);
+}
+.i-cross {
+    color: var(--red);
+}
+.i-stack {
+    position: relative;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    vertical-align: -4px;
+    flex-shrink: 0;
+}
+.i-stack.i-sm {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+}
+.i-stack .i {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    vertical-align: 0;
+}
+/* ============================================================
+   Form controls
+   ============================================================ */
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    font-family: inherit;
+    border: 1px solid var(--hair);
+    border-radius: var(--r-control);
+    font-size: var(--fs-lg);
+    background: var(--field);
+    color: var(--text);
+    transition: border-color .18s, background .18s, box-shadow .18s;
+    box-shadow: none;
+}
+input::placeholder, textarea::placeholder {
+    opacity: .85;
+    color: color-mix(in srgb, var(--muted) 75%, transparent);
+}
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--focus-ring);
+    background: var(--field-on);
+    box-shadow: 0 0 0 3.5px color-mix(in srgb, var(--focus-ring) 20%, transparent);
+}
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.seg2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.seg2 button {
+    min-height: 42px;
+    padding: 10px 4px;
+    font-family: inherit;
+    border: 1px solid var(--hair);
+    font-size: var(--fs-md);
+    cursor: pointer;
+    background: transparent;
+    box-shadow: none;
+    border-radius: var(--r-control);
+    color: var(--text-2);
+    font-weight: 650;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+.seg2 button:active {
+    transform: scale(.97);
+}
+.seg2 button.on-t1 {
+    background: var(--tint-team1);
+    color: var(--on-team1);
+    box-shadow: none;
+    border-color: color-mix(in srgb, var(--team1) 55%, transparent);
+    font-weight: 750;
+}
+.seg2 button.on-t2 {
+    background: var(--tint-team2);
+    color: var(--on-team2);
+    box-shadow: none;
+    border-color: color-mix(in srgb, var(--team2) 55%, transparent);
+    font-weight: 750;
+}
+.seg2 button.on-made {
+    box-shadow: none;
+    background: var(--tint-green);
+    color: var(--on-green);
+    border-color: color-mix(in srgb, var(--green) 55%, transparent);
+}
+.seg2 button.on-lost {
+    box-shadow: none;
+    background: var(--tint-red);
+    color: var(--on-red);
+    border-color: color-mix(in srgb, var(--red) 55%, transparent);
+}
+.btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-height: var(--tap);
+    padding: 13px 16px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    cursor: pointer;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border: 1px solid transparent;
+    border-radius: var(--r-control);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    letter-spacing: 0;
+    box-shadow: 0 1px 2px var(--btn-drop);
+    transition: background-color .15s, border-color .15s, color .15s, transform .12s var(--ease);
+}
+/* Angular specular streak across the button face. */
+.btn::after {
+    display: none;
+}
+.btn:active {
+    transform: scale(.98);
+    filter: none;
+}
+.btn .i {
+    position: relative;
+}
+.btn.danger {
+    background: transparent;
+    color: var(--red);
+    border-color: color-mix(in srgb, var(--red) 40%, transparent);
+    box-shadow: none;
+}
+.btn.subtle {
+    border: 1px solid var(--hair);
+    background: transparent;
+    color: var(--primary);
+    border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+    box-shadow: none;
+}
+.btn.subtle::after {
+    display: none;
+}
+.btn.small {
+    width: auto;
+    min-height: 34px;
+    padding: 7px 13px;
+    gap: 6px;
+    border-radius: var(--r-control-sm);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+/* Side-by-side buttons get tighter metrics so their labels stay on one line
+   even at the narrowest width. */
+.row .btn {
+    padding: 13px 6px;
+    gap: 6px;
+    font-size: var(--fs-md);
+    white-space: nowrap;
+}
+.row .btn .i {
+    width: 17px;
+    height: 17px;
+}
+.btn.small .i {
+    width: 15px;
+    height: 15px;
+}
+.add-row {
+    display: flex;
+    gap: 8px;
+}
+.add-row input {
+    flex: 1;
+}
+.add-row button {
+    width: auto;
+    padding: 0 20px;
+    flex-shrink: 0;
+}
+.chip-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 13px;
+    border-radius: var(--r-pill);
+    font-family: inherit;
+    border: 1px solid var(--hair);
+    font-size: var(--fs-sm);
+    font-weight: 650;
+    cursor: pointer;
+    transition: all .18s var(--ease);
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-2);
+}
+.chip-toggle:active {
+    transform: scale(.96);
+}
+.chip-toggle.on {
+    background: var(--select-bg);
+    color: var(--select-fg);
+    border-color: var(--select-edge);
+}
+/* ============================================================
+   Avatars
+   ============================================================ */
+/* ============================================================
+   Roster list
+   ============================================================ */
+.roster-list {
+    display: flex;
+    flex-direction: column;
+}
+.roster-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--hair);
+}
+.roster-item:last-child {
+    border-bottom: none;
+}
+.roster-item.picked {
+    background: var(--tint-green);
+    border-radius: var(--r);
+    padding-left: 9px;
+    padding-right: 9px;
+    margin: 0 -9px;
+    border-bottom-color: transparent;
+}
+.roster-item .rname {
+    flex: 1;
+    min-width: 0;
+    font-weight: 650;
+    font-size: var(--fs-base);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.roster-item .lb-sub {
+    margin-left: auto;
+    padding-right: 4px;
+}
+/* Everything after a player's first word: lighter and smaller so the leading
+   name carries the row. em-based so it tracks whatever size it sits in. */
+.ln {
+    font-weight: 500;
+    font-size: .84em;
+    color: var(--muted);
+    letter-spacing: 0;
+}
+/* Guest marker: an amber person glyph rather than a "GUEST" pill, so it sits
+   inline beside the name instead of pushing it onto another line. */
+.guest-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    vertical-align: -2px;
+    color: var(--muted);
+}
+.guest-tag .i {
+    width: 13px;
+    height: 13px;
+    vertical-align: 0;
+}
+.mini-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 33px;
+    padding: 5px 12px;
+    font-family: inherit;
+    border: 1px solid var(--hair);
+    border-radius: var(--r-pill);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all .18s var(--ease);
+    box-shadow: none;
+    background: transparent;
+}
+.mini-toggle:active {
+    transform: scale(.95);
+}
+.mini-toggle .i {
+    width: 14px;
+    height: 14px;
+    vertical-align: 0;
+}
+.mini-toggle.on {
+    background: var(--select-bg);
+    color: var(--select-fg);
+    border-color: var(--select-edge);
+}
+.mini-toggle.go.on {
+    background: var(--tint-green);
+    border-color: color-mix(in srgb, var(--green) 55%, transparent);
+    color: var(--on-green);
+}
+.mini-toggle.sel.on {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border-color: transparent;
+    box-shadow: none;
+}
+.mini-btn {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--hair);
+    cursor: pointer;
+    transition: all .18s var(--ease);
+    color: var(--primary);
+    background: transparent;
+    border-color: var(--hair);
+    box-shadow: none;
+    border-radius: var(--r-control-sm);
+}
+.mini-btn:active {
+    transform: scale(.92);
+}
+.mini-btn .i {
+    width: 16px;
+    height: 16px;
+    vertical-align: 0;
+}
+.guest-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    font-size: var(--fs-md);
+    font-weight: 650;
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+}
+.guest-check .box {
+    width: 23px;
+    height: 23px;
+    border: 1px solid var(--hair);
+    border-radius: 8px;
+    background: var(--field);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--on-accent);
+    transition: all .18s var(--ease);
+}
+.guest-check .box .i {
+    width: 15px;
+    height: 15px;
+    vertical-align: 0;
+}
+.guest-check .box.on {
+    background: var(--btn-bg);
+    border-color: transparent;
+    box-shadow: 0 3px 9px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+/* ============================================================
+   Badges
+   ============================================================ */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: var(--r-pill);
+    font-size: var(--fs-2xs);
+    font-weight: 800;
+    letter-spacing: .3px;
+    margin: 2px 4px 2px 0;
+    background: var(--tint-neutral);
+    color: var(--muted);
+}
+.badge.made {
+    background: var(--tint-green);
+    color: var(--on-green);
+}
+.badge.lost {
+    background: var(--tint-red);
+    color: var(--on-red);
+}
+.badge.thani {
+    background: var(--tint-amber);
+    color: var(--on-amber);
+}
+/* ============================================================
+   Podium (season leaders)
+   ============================================================ */
+/* ============================================================
+   Stat tiles
+   ============================================================ */
+/* auto-fit sizes off the real container width, so this reflows on any screen */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+}
+.stat-tile {
+    position: relative;
+    overflow: hidden;
+    background: var(--tint-neutral);
+    border: 1px solid var(--hair);
+    border-radius: var(--r-lg);
+    padding: 12px 14px;
+}
+.stat-tile > * {
+    position: relative;
+}
+.stat-tile .sv {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-3xl);
+    font-weight: 800;
+    letter-spacing: -.8px;
+    line-height: 1.1;
+    font-family: var(--display);
+    color: var(--text);
+}
+.stat-tile .sv .i {
+    width: 21px;
+    height: 21px;
+    vertical-align: 0;
+    color: var(--muted);
+}
+.stat-tile .sl {
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-top: 4px;
+}
+/* ============================================================
+   Leaderboard list rows
+   ============================================================ */
+.lb-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hair);
+}
+.lb-row:last-child {
+    border-bottom: none;
+}
+.lb-rank {
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    background: var(--tint-neutral);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--num);
+    font-weight: 800;
+    font-size: var(--fs-xs);
+    flex-shrink: 0;
+}
+.lb-rank.r1 {
+    background: var(--medal-1flat);
+    color: var(--medal-1ink);
+}
+.lb-rank.r2 {
+    background: var(--medal-2flat);
+    color: var(--medal-2ink);
+}
+.lb-rank.r3 {
+    background: var(--medal-3flat);
+    color: var(--medal-3ink);
+}
+/* Rank movement vs. the standings before the latest week.
+   One base chip, reused in the table, on the leader cards and in the legend; the
+   caret icon points down and flips for a climb. */
+.mv {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    flex-shrink: 0;
+    font-family: var(--num);
+    font-weight: 800;
+    font-size: var(--fs-3xs);
+    line-height: 1.5;
+    padding: 1px 5px;
+    border-radius: var(--r-pill);
+}
+.mv .mv-i {
+    width: 9px;
+    height: 9px;
+    vertical-align: 0;
+}
+.mv.up {
+    color: var(--green);
+    background: color-mix(in srgb, var(--green) 15%, transparent);
+    padding-left: 3px;
+}
+.mv.up .mv-i {
+    transform: rotate(180deg);
+}
+.mv.down {
+    color: var(--red);
+    background: color-mix(in srgb, var(--red) 15%, transparent);
+    padding-left: 3px;
+}
+.mv.same {
+    color: var(--muted);
+    background: var(--tint-neutral);
+}
+.mv.new {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    font-size: var(--fs-4xs);
+    letter-spacing: .4px;
+}
+.mv-legend {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+}
+.mv-legend .mv {
+    padding: 1px 4px;
+}
+.lb-name {
+    flex: 1;
+    font-weight: 650;
+    font-size: var(--fs-base);
+}
+.lb-pts {
+    font-weight: 800;
+    font-size: var(--fs-lg);
+    letter-spacing: -.3px;
+    font-family: var(--display);
+}
+.lb-sub {
+    font-size: var(--fs-2xs);
+    color: var(--muted);
+    font-weight: 600;
+}
+/* ============================================================
+   Tables
+   ============================================================ */
+.lb-sort, .lb-view {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+.lb-view {
+    gap: 4px;
+    flex-wrap: nowrap;
+    background: var(--tint-neutral);
+    border: none;
+    box-shadow: none;
+    padding: 3px;
+    border-radius: var(--r-control);
+}
+.lb-sort button, .lb-view button {
+    flex: 1 1 128px;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: none;
+    border-radius: var(--r);
+    background: transparent;
+    font-weight: 700;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .2s var(--ease);
+}
+.lb-view button {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: clamp(9.5px, 2.5vw, 11.5px);
+    padding: 6px 4px;
+    border-radius: var(--r-control-sm);
+    font-weight: 650;
+    transition: background-color .15s, color .15s;
+}
+.lb-view button .i {
+    width: 15px;
+    height: 15px;
+    vertical-align: 0;
+}
+@media (max-width: 560px) {
+    .lb-view {
+        gap: 2px;
+        padding: 3px;
+    }
+    .lb-view button .i {
+        display: none;
+    }
+}
+.lb-sort button {
+    flex: 0 0 auto;
+    border: 1px solid var(--hair);
+    background: var(--field);
+    border-radius: var(--r-control-sm);
+    font-weight: 650;
+    transition: background-color .15s, color .15s;
+}
+.lb-view button.on, .lb-sort button.on {
+    background: var(--seg-on);
+    color: var(--text);
+    box-shadow: 0 1px 3px var(--seg-drop), 0 0 0 .5px var(--seg-edge);
+}
+.lb-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 -17px;
+    padding: 0 17px;
+    scrollbar-width: thin;
+}
+.lb-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--fs-sm);
+}
+.lb-table th, .lb-table td {
+    padding: 9px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--hair);
+    white-space: nowrap;
+}
+.lb-table thead th {
+    font-size: var(--fs-3xs);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    font-weight: 800;
+    vertical-align: middle;
+}
+.lb-table thead th .i {
+    vertical-align: 0;
+}
+.lb-table th.col-name, .lb-table td.col-name {
+    position: sticky;
+    left: -17px;
+    z-index: 2;
+    text-align: left;
+    white-space: normal;
+    background: var(--glass-solid);
+    padding-left: 0;
+    min-width: 154px;
+    max-width: 190px;
+    box-shadow: 10px 0 10px -10px var(--sh-col);
+}
+.lb-table td.col-name {
+    font-weight: 650;
+}
+.lb-table .name-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 10px;
+}
+.lb-table .name-cell .nm {
+    min-width: 0;
+    flex: 1;
+}
+.lb-table .name-cell .nt {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.3;
+}
+.lb-table .name-cell .nt > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.lb-table .name-cell .lb-sub {
+    display: block;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.lb-table td.lb-pts-cell {
+    font-weight: 800;
+    letter-spacing: -.2px;
+    font-family: var(--display);
+}
+.lb-table .sorted {
+    background: var(--sorted-bg);
+}
+.lb-table td.col-name.sorted, .lb-table th.col-name.sorted {
+    background: var(--glass-solid);
+}
+.lb-table thead th.sorted {
+    color: var(--primary);
+}
+.lb-table thead th.sortable {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.lb-table .sort-caret {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    vertical-align: 0;
+}
+.lb-table tbody tr:last-child td {
+    border-bottom: none;
+}
+.wk-table th, .wk-table td {
+    min-width: 48px;
+}
+.wk-bonus {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: var(--fs-2xs);
+    margin-left: 1px;
+}
+.wk-empty {
+    color: var(--muted);
+    opacity: .6;
+}
+/* ============================================================
+   Charts
+   ============================================================ */
+.chart-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 6px -17px 2px;
+    padding: 0 17px;
+    border-radius: var(--r);
+}
+.bump-svg {
+    display: block;
+}
+.bump-plot {
+    fill: var(--chart-plot);
+}
+.bump-stripe {
+    fill: var(--chart-stripe);
+}
+.bump-lead {
+    fill: var(--gold);
+}
+.bump-path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    cursor: pointer;
+    transition: opacity .18s ease, stroke-width .18s ease;
+}
+.bump-grid {
+    stroke: var(--hair);
+    stroke-dasharray: 2 4;
+}
+.bump-vgrid {
+    stroke: var(--hair);
+    stroke-dasharray: 2 5;
+}
+.bump-axis {
+    fill: var(--muted);
+    font-size: var(--fs-3xs);
+    font-family: inherit;
+}
+.bump-wk {
+    fill: var(--text);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    font-family: inherit;
+}
+.bump-date {
+    fill: var(--muted);
+    font-size: var(--fs-4xs);
+    font-family: inherit;
+}
+.bump-rank {
+    fill: var(--muted);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    font-family: inherit;
+}
+.bump-pill-txt {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: var(--fs-2xs);
+    fill: var(--chart-pill-ink);
+    cursor: pointer;
+}
+.bump-medal {
+    font-family: var(--num);
+    font-weight: 800;
+    font-size: var(--fs-3xs);
+}
+.bump-dot {
+    cursor: pointer;
+    transition: opacity .18s ease;
+}
+/* ============================================================
+   Matchup (teams per game week)
+   ============================================================ */
+/* The two cards mirror each other around the "vs": each team's label hugs the
+   outer edge and its score hugs the inner one, so the scores sit face to face
+   across the divider.
+   container-type lets the score size itself against the real card width. */
+/* Row 1: the team label, centred across both columns. The winner is marked by
+   a trophy beside that label rather than an edge treatment on the box. */
+/* Row 2, outer column: the roster on its own neutral panel. */
+/* Row 2, inner column: the score on a panel tinted with the team's colour. */
+/* Team 2 is the mirror image: score inboard on the left, names outboard right. */
+/* Plain rows, not pills — the panel behind them already does the grouping,
+   and dropping the chrome gives long names the width they need. */
+.tp {
+    font-size: clamp(10.5px, 3.35cqi, 12px);
+    font-weight: 650;
+    color: var(--text-2);
+    line-height: 1.5;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.tp-none {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+}
+.score-caption {
+    text-align: center;
+    font-size: var(--fs-3xs);
+    color: var(--muted);
+    margin-top: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+}
+/* Week card header */
+.week-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.week-head .wk-no {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+    font-family: var(--display);
+}
+.week-head .wk-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.wk-chip {
+    font-family: var(--num);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    letter-spacing: -.2px;
+    padding: 5px 11px;
+    border-radius: var(--r-pill);
+    background: var(--btn-bg);
+    color: var(--strong-fg);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--strong-2) 34%, transparent);
+}
+.wk-date {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    font-weight: 650;
+}
+/* ============================================================
+   Add-a-game-day rows
+   ============================================================ */
+.past-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--hair);
+}
+.past-row:last-of-type {
+    border-bottom: none;
+}
+.past-row .past-name {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-md);
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.past-seg {
+    width: 100px;
+    flex-shrink: 0;
+    gap: 6px;
+}
+.past-seg button {
+    min-height: 38px;
+    padding: 7px 4px;
+    font-size: var(--fs-sm);
+}
+.past-pts {
+    width: 60px;
+    flex-shrink: 0;
+    padding: 9px 4px;
+    text-align: center;
+    font-size: var(--fs-base);
+}
+.past-pts-empty {
+    width: 60px;
+    flex-shrink: 0;
+}
+.tally-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 8px;
+}
+.tally-row .tname {
+    flex: 1;
+    font-weight: 650;
+    font-size: var(--fs-md);
+}
+.tally-row input {
+    width: 92px;
+    flex-shrink: 0;
+    text-align: center;
+    padding: 9px;
+}
+/* 12-0 round editor */
+.ko-round {
+    border: 1px solid var(--hair);
+    border-radius: var(--r-lg);
+    padding: 13px;
+    margin-bottom: 10px;
+    background: var(--tint-neutral);
+}
+.ko-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.ko-jokers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+.lb-badges {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.lb-badges span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text);
+}
+/* 12-0 rounds summary on a week card */
+.ko-rn {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: var(--fs-2xs);
+}
+.ko-lift {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text);
+}
+/* ============================================================
+   Data tab
+   ============================================================ */
+textarea {
+    min-height: 150px;
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+}
+/* ============================================================
+   Login
+   ============================================================ */
+.login-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    overflow-y: auto;
+    background: var(--bg);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 11vh 16px calc(24px + env(safe-area-inset-bottom));
+}
+.login-overlay::before {
+    content: '';
+    position: fixed;
+    inset: -10%;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(38vmax 30vmax at 16% 0%, var(--blob-1), transparent 62%),
+        radial-gradient(34vmax 28vmax at 92% 18%, var(--blob-2), transparent 60%),
+        radial-gradient(40vmax 30vmax at 50% 102%, var(--blob-3), transparent 62%);
+    opacity: .5;
+    filter: blur(30px);
+}
+.login-box {
+    position: relative;
+    z-index: 1;
+    background: var(--glass-solid);
+    border: 1px solid var(--edge);
+    border-radius: var(--r-2xl);
+    padding: 32px 24px 26px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: var(--sh-lg);
+    animation: riseIn .42s var(--ease) both;
+    overflow: hidden;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+        background: var(--glass-solid);
+    }
+    .tabbar {
+        background: var(--glass-solid);
+    }
+    .card {
+        background: var(--glass-solid);
+    }
+    .login-box {
+        background: var(--glass-solid);
+    }
+}
+.login-box .logo {
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -1px;
+    overflow: hidden;
+    font-family: var(--display);
+    font-weight: 800;
+    color: var(--card-ink);
+    background: linear-gradient(170deg, var(--card-face), var(--card-face-2));
+    border: 1px solid var(--card-edge);
+    box-shadow: 0 6px 16px var(--card-drop), inset 0 0 0 3px var(--card-face), inset 0 0 0 4px var(--card-edge-inner);
+    transform: rotate(-7deg);
+    position: relative;
+    width: 58px;
+    height: 74px;
+    border-radius: var(--r-control);
+    font-size: var(--fs-3xl);
+}
+.login-box .logo::after {
+    display: none;
+}
+.login-box h2 {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: var(--fs-2xl);
+    font-weight: 800;
+    letter-spacing: -.4px;
+    font-family: var(--display);
+}
+.login-box .sub {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+.login-box input {
+    margin-bottom: 10px;
+    text-align: center;
+}
+.login-err {
+    color: var(--red);
+    font-size: var(--fs-sm);
+    font-weight: 650;
+    min-height: 18px;
+    margin: 12px 0 4px;
+}
+.google-btn {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+}
+.login-note {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.45;
+}
+/* ============================================================
+   Toast
+   ============================================================ */
+.toast {
+    position: fixed;
+    left: 50%;
+    z-index: 200;
+    pointer-events: none;
+    bottom: calc(112px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px) scale(.96);
+    border: 1px solid var(--edge);
+    padding: 11px 20px;
+    border-radius: var(--r-pill);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity .26s var(--ease), transform .26s var(--ease);
+    max-width: min(90%, 420px);
+    text-align: center;
+    background: var(--toast-bg);
+    color: var(--toast-fg);
+    border-color: transparent;
+    box-shadow: var(--sh-lg);
+}
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+/* ============================================================
+   History (audit log)
+   ============================================================ */
+.audit-list {
+    display: flex;
+    flex-direction: column;
+}
+.audit-item {
+    padding: 11px 0;
+    border-bottom: 1px solid var(--hair);
+}
+.audit-item:last-child {
+    border-bottom: none;
+}
+.audit-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+}
+.audit-what {
+    font-size: var(--fs-md);
+    font-weight: 700;
+}
+.audit-when {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    margin-left: auto;
+    white-space: nowrap;
+}
+.audit-who {
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    background: var(--field);
+    border: 1px solid var(--hair);
+    color: var(--text-2);
+}
+.audit-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.audit-lines li {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    line-height: 1.55;
+    padding-left: 11px;
+    position: relative;
+}
+.audit-lines li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--muted);
+    opacity: .5;
+}
+.audit-day {
+    font-size: var(--fs-2xs);
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 13px 0 4px;
+}
+.audit-day:first-child {
+    padding-top: 0;
+}
+/* ============================================================
+   Kasavu details: card logo pip, gold tab thread, gold card edge
+   ============================================================ */
+/* Brand mark: a little ivory playing card, slightly tilted, gold pip. */
+.brand-mark::after, .login-box .logo::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 8px;
+    height: 8px;
+    background: var(--kasavu-2);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4C50 4 8 38 8 61c0 17 19 26 36 13-2 10-6 18-15 22h42c-9-4-13-12-15-22 17 13 36 4 36-13C92 38 50 4 50 4z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4C50 4 8 38 8 61c0 17 19 26 36 13-2 10-6 18-15 22h42c-9-4-13-12-15-22 17 13 36 4 36-13C92 38 50 4 50 4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.login-box .logo::before {
+    top: 6px;
+    left: 6px;
+    width: 11px;
+    height: 11px;
+}
+/* Active tab: jade pill with a gold thread under the label. */
+.tabbar button.active::after {
+    content: '';
+    position: absolute;
+    left: 30%;
+    right: 30%;
+    bottom: 4px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--kasavu-1), transparent);
+}
+/* Cards: warmer edge with a hairline of gold along the top. */
+.card::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    top: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--kasavu-2) 55%, transparent), transparent);
+}
+/* ============================================================
+   Buttons: states and variants (base .btn is under Form controls)
+     .btn          primary   — solid jade, the one thing to do here
+     .btn.subtle   secondary — hairline outline
+     .btn.ghost    tertiary  — text only
+     .btn.danger   destructive — red outline, never a red slab
+   ============================================================ */
+.btn:hover {
+    background: var(--btn-bg-hover);
+}
+.btn:focus-visible, .mini-btn:focus-visible, .mini-toggle:focus-visible, .lb-view button:focus-visible, .tabbar button:focus-visible, .user-chip:focus-visible, .icon-btn:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+.btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+.btn.subtle:hover {
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.btn.ghost {
+    background: transparent;
+    color: var(--primary);
+    border-color: transparent;
+    box-shadow: none;
+    min-height: 40px;
+}
+.btn.ghost:hover {
+    background: var(--control-hover);
+}
+.btn.danger:hover {
+    background: var(--tint-red);
+    border-color: color-mix(in srgb, var(--red) 60%, transparent);
+}
+/* Add a game day: the button stands on its own, no card around it. */
+.add-day {
+    margin-bottom: 12px;
+}
+.add-day .btn {
+    min-height: 52px;
+    font-size: var(--fs-lg);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--btn-bg) 22%, transparent);
+}
+/* Segmented controls: neutral track, the chosen segment is a raised tile. */
+.lb-view button:not(.on):hover {
+    color: var(--text);
+}
+/* Icon buttons and toggles: flat, hairline, jade glyphs. */
+.mini-btn:hover {
+    background: var(--control-hover);
+}
+/* ============================================================
+   Pickers, chips, notices, account menu
+   ============================================================ */
+/* Team pickers (T1/T2, "Team 1 won 12-0"): flat, tinted in the team colour. */
+.seg2 button:hover {
+    background: var(--control-hover);
+}
+/* Chips (jokers, filters): flat; "on" is the jade selection tint. */
+.chip-toggle:hover {
+    background: var(--control-hover);
+}
+.mini-toggle:hover:not(.on) {
+    background: var(--control-hover);
+}
+/* Notices use the jade action tint, not amber. */
+.access-banner {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    text-align: left;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    border-radius: var(--r-xl);
+    font-family: inherit;
+    font-size: var(--fs-sm);
+    color: var(--primary);
+    cursor: pointer;
+    background: color-mix(in srgb, var(--strong-2) 12%, var(--glass-solid));
+    border: 1px solid color-mix(in srgb, var(--strong-2) 35%, transparent);
+    box-shadow: none;
+}
+.access-banner strong {
+    color: var(--text);
+    display: block;
+    font-size: var(--fs-base);
+}
+.ab-go {
+    color: var(--btn-fg);
+    background: var(--btn-bg);
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: var(--r-pill);
+    flex-shrink: 0;
+}
+/* Counts in headings sit quietly after the title. */
+.h-count {
+    margin-left: auto;
+    font-family: var(--font);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0;
+}
+/* ---------- account menu (tap your name) ---------- */
+.acct-menu {
+    position: fixed;
+    z-index: 300;
+    top: calc(62px + env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    width: min(290px, calc(100vw - 24px));
+    padding: 8px;
+    background: var(--glass-solid);
+    color: var(--text);
+    border: 1px solid var(--hair);
+    border-radius: 18px;
+    box-shadow: var(--sh-lg);
+    transform-origin: top right;
+    animation: acctIn .16s var(--ease) both;
+}
+@keyframes acctIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+.acct-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 10px 12px;
+    border-bottom: 1px solid var(--hair);
+    margin-bottom: 6px;
+}
+.acct-head .uc-pic {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--r-control);
+    font-size: var(--fs-md);
+}
+.acct-id {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.acct-id strong {
+    font-family: var(--display);
+    font-size: var(--fs-lg);
+    font-weight: 750;
+    letter-spacing: -.2px;
+}
+.acct-id span {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.acct-badge {
+    align-self: flex-start;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    font-size: var(--fs-2xs);
+    font-weight: 750;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+    background: color-mix(in srgb, var(--kasavu-2) 16%, transparent);
+    color: var(--on-amber);
+}
+.acct-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: var(--fs-md);
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+.acct-item .i {
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+}
+.acct-item:hover, .acct-item:focus-visible {
+    background: var(--control-hover);
+    outline: none;
+}
+.acct-item .acct-val {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+.acct-item.danger {
+    color: var(--red);
+}
+.acct-item.danger .i {
+    color: var(--red);
+}
+.acct-sep {
+    height: 1px;
+    background: var(--hair);
+    margin: 6px 4px;
+}
+.user-chip[aria-expanded="true"] {
+    background: var(--hdr-glass-2);
+}
+/* Login: the gold band across the top of the box. */
+.login-box::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 6px;
+    pointer-events: none;
+    background: repeating-linear-gradient(90deg, var(--kasavu-1) 0 6px, var(--kasavu-2) 6px 9px, var(--kasavu-1) 9px 14px);
+}
+/* ============================================================
+   Signed-in chip, access requests, members
+   ============================================================ */
+.user-chip {
+    box-shadow: none;
+    justify-content: center;
+    width: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+    height: 40px;
+    max-width: none;
+    padding: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    border-radius: 50%;
+    font-family: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    background: transparent;
+    border: 0;
+    color: var(--hdr-fg);
+    cursor: pointer;
+    transition: transform .16s var(--ease), background .2s;
+}
+.user-chip:active {
+    transform: scale(.94);
+    background: var(--hdr-glass-2);
+}
+.uc-pic {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 2px var(--hdr-edge);
+}
+.uc-pic.lg {
+    width: 31px;
+    height: 31px;
+    border-radius: var(--r-sm);
+}
+.uc-name {
+    display: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.uc-dot {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 2px solid var(--hdr-2);
+}
+/* Narrow phones: "T1"/"T2" instead of "Team 1" so names get the room. */
+@media (max-width: 440px) { .tr-long { display: none; } .tr-team { min-width: 18px; } }
+/* Narrow phones: photo/initials only, so the league name keeps its room. */
+@media (max-width: 440px) {
+    .user-chip {
+        padding: 0 4px;
+    }
+    .uc-name {
+        display: none;
+    }
+}
+.req-who {
+    font-size: var(--fs-md);
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.5;
+}
+.req-who strong {
+    display: block;
+    color: var(--text);
+    font-size: var(--fs-base);
+    word-break: break-all;
+}
+.req-done {
+    padding: 12px;
+    border-radius: var(--r);
+    margin-bottom: 8px;
+    background: var(--tint-green);
+    color: var(--on-green);
+    font-weight: 650;
+    font-size: var(--fs-md);
+}
+#req-form .btn {
+    margin-top: 2px;
+}
+.access-banner > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.acc-sub {
+    font-size: var(--fs-2xs);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    margin: 6px 0 8px;
+}
+.acc-req {
+    padding: 12px;
+    border-radius: var(--r);
+    background: var(--field);
+    border: 1px solid var(--hair);
+    margin-bottom: 12px;
+}
+.acc-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 10px;
+}
+.acc-id {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.acc-id .meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.acc-mail {
+    flex-basis: 100%;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* ============================================================
+   Season leaders
+   ============================================================ */
+.leaders { margin-bottom: 12px; }
+.leaders-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 4px 4px 10px;
+}
+.eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: var(--fs-2xs); font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted);
+}
+.eyebrow .i { width: 15px; height: 15px; color: var(--gold); }
+.leaders-meta { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
+.leaders-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.leader {
+    position: relative; min-width: 0;
+    padding: 14px 16px 15px;
+    background: var(--glass-solid);
+    border: 1px solid var(--hair); border-radius: var(--r-xl);
+    box-shadow: var(--sh-sm);
+}
+.leader.first {
+    grid-column: 1 / -1;
+    padding: 18px 20px 19px;
+    background: color-mix(in srgb, var(--gold) 11%, var(--glass-solid));
+    border-color: color-mix(in srgb, var(--gold) 38%, transparent);
+}
+.leader-rank {
+    display: flex; align-items: center; gap: 7px;
+    font-size: var(--fs-2xs); font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--muted);
+}
+.leader.first .leader-rank { color: var(--on-amber); }
+.leader.first .leader-rank .i { width: 18px; height: 18px; color: var(--gold); }
+.rank-dot {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 50%;
+    font-family: var(--display); font-size: var(--fs-3xs); font-weight: 800; letter-spacing: 0;
+}
+.rank-dot.r2 { background: var(--medal-2flat); color: var(--medal-2ink); }
+.rank-dot.r3 { background: var(--medal-3flat); color: var(--medal-3ink); }
+.leader-name {
+    margin-top: 8px;
+    font-family: var(--display); font-size: var(--fs-lg); font-weight: 750; letter-spacing: -.3px; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.leader.first .leader-name { margin-top: 6px; font-size: var(--fs-3xl); letter-spacing: -.6px; }
+.leader-stats { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; }
+.leader-pts {
+    font-family: var(--display); font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -.5px; color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+.leader.first .leader-pts { font-size: var(--fs-display); letter-spacing: -1.2px; line-height: 1.05; }
+.leader-pts.neg { color: var(--red); }
+.leader-pts small { margin-left: 3px; font-family: var(--font); font-size: var(--fs-xs); font-weight: 650; letter-spacing: 0; color: var(--muted); }
+.leader-sub { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+.leader .lmove { align-self: center; }
+.leader-gap { margin-top: 8px; font-size: var(--fs-sm); font-weight: 650; color: var(--on-amber); }
+
+/* ============================================================
+   Loading: sync bar + skeletons
+   ============================================================ */
+.sync-bar {
+    position: fixed; z-index: 400; top: 0; left: 0; right: 0; height: 2px;
+    overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .2s;
+}
+.sync-bar::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
+    background: linear-gradient(90deg, transparent, var(--kasavu-1), var(--strong-2), transparent);
+    animation: syncSlide 1.1s var(--ease) infinite;
+}
+.is-syncing .sync-bar { opacity: 1; }
+@keyframes syncSlide { to { left: 100%; } }
+
+.skel {
+    display: block; height: 12px; border-radius: var(--r-pill);
+    background: linear-gradient(90deg, var(--tint-neutral) 25%, var(--field-on) 45%, var(--tint-neutral) 65%);
+    background-size: 300% 100%;
+    animation: shimmer 1.3s ease-in-out infinite;
+}
+.skel.sm { height: 10px; }
+.skel.lg { height: 18px; margin: 10px 0 8px; }
+.skel.dot { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; }
+.skel.push { margin-left: auto; }
+.leader.is-skel { min-height: 104px; }
+.leader.first.is-skel { min-height: 132px; }
+.skel-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--hair); }
+.skel-row:last-child { border-bottom: none; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Signed-in person without a Google photo. */
+.person-glyph {
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 32px;
+    background: var(--hdr-glass-2); color: currentColor;
+}
+.person-glyph .i { width: 16px; height: 16px; }
+.acct-head .person-glyph, .roster-item .person-glyph { width: 42px; height: 42px; border-radius: var(--r-control); background: var(--tint-neutral); color: var(--muted); }
+.acct-head .person-glyph .i { width: 20px; height: 20px; }
+
+/* ============================================================
+   Game weeks: compact team rows
+   ============================================================ */
+.card.week { padding: 14px 16px 12px; }
+.card.week .week-head { margin-bottom: 8px; }
+.trows { display: flex; flex-direction: column; gap: 4px; }
+.trow {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px;
+    padding: 7px 10px 7px 12px;
+    border-radius: var(--r-control-sm);
+    border-left: 3px solid var(--tr-color);
+    background: var(--tr-tint);
+}
+.trow.t1 { --tr-color: var(--team1); --tr-tint: var(--tint-team1); --tr-ink: var(--on-team1); }
+.trow.t2 { --tr-color: var(--team2); --tr-tint: var(--tint-team2); --tr-ink: var(--on-team2); }
+.tr-team {
+    min-width: 48px;
+    font-size: var(--fs-3xs); font-weight: 800; letter-spacing: .4px; text-transform: uppercase;
+    color: var(--tr-ink); white-space: nowrap;
+}
+.tr-score {
+    min-width: 30px;
+    white-space: nowrap;
+    font-family: var(--display); font-size: var(--fs-2xl); font-weight: 800; letter-spacing: -.5px; line-height: 1;
+    color: var(--tr-color); font-variant-numeric: tabular-nums; text-align: right;
+}
+.tr-score small { margin-left: 2px; font-family: var(--font); font-size: var(--fs-3xs); font-weight: 650; letter-spacing: 0; color: var(--muted); }
+.trow:not(.win) .tr-score { opacity: .72; }
+.tr-names { font-size: var(--fs-sm); color: var(--text); line-height: 1.45; min-width: 0; }
+.tr-names .tp { white-space: nowrap; }
+.tp-sep { margin: 0 1px; color: var(--muted); }
+.tr-win { display: inline-flex; justify-content: flex-end; min-width: 16px; }
+.tr-win .i { width: 16px; height: 16px; color: var(--gold); }
+.ko-compact {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--hair);
+    font-size: var(--fs-xs); color: var(--text-2);
+}
+.ko-compact .ko-label { font-weight: 800; color: var(--muted); letter-spacing: .3px; margin-left: -4px; }
+.ko-part { display: inline-flex; align-items: center; gap: 5px; }
+.ko-part .ko-rn { font-weight: 700; color: var(--muted); }
+.ko-part b { font-weight: 750; }
+.ko-t1 { color: var(--on-team1); }
+.ko-t2 { color: var(--on-team2); }
+.ko-lift { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
+.ko-lift .i, .ko-lift .i-stack { width: 14px; height: 14px; }
+
+.more-weeks { display: flex; justify-content: center; margin: 2px 0 8px; }
+.more-weeks .btn { width: auto; padding-left: 22px; padding-right: 22px; }
+
+/* ============================================================
+   Responsive: phone landscape, tablet, laptop, desktop
+   ============================================================ */
+/* Phones on their side: little height, so slim the header and dock. */
+@media (orientation: landscape) and (max-height: 520px) {
+    .hero {
+        padding-top: calc(7px + env(safe-area-inset-top));
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+        border-radius: 0 0 var(--r-xl) var(--r-xl);
+    }
+    .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--r-control);
+        font-size: var(--fs-base);
+    }
+    .brand-text p {
+        display: none;
+    }
+    .tabbar {
+        bottom: calc(6px + env(safe-area-inset-bottom));
+        padding: 4px;
+        width: min(calc(100% - 22px), 520px);
+    }
+    .tabbar button {
+        flex-direction: row;
+        gap: 7px;
+        min-height: 38px;
+        padding: 4px 8px;
+        font-size: var(--fs-xs);
+    }
+    .tabbar button .i {
+        width: 18px;
+        height: 18px;
+    }
+    body {
+        padding-bottom: calc(66px + env(safe-area-inset-bottom));
+    }
+    .login-overlay {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: 12px 0;
+    }
+    .login-box {
+        padding: 18px 22px;
+    }
+    .login-box .logo {
+        display: none;
+    }
+}
+/* Tablets and small laptops: a wider single column. */
+@media (min-width: 720px) {
+    .stats-card .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .leaders-grid { grid-template-columns: 1.5fr 1fr 1fr; }
+    .leader.first { grid-column: auto; }
+    :root {
+        --maxw: 780px;
+    }
+    .container {
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
+    }
+    .hero-inner {
+        padding: 0 20px;
+    }
+    .card {
+        padding: 20px;
+    }
+}
+/* Laptops and desktops: header nav up top, cards flow into two columns, and
+   the headline pieces (leaders, leaderboard) span the full width. */
+@media (min-width: 1100px) and (min-height: 521px) {
+    .tabbar button.active::after {
+        bottom: 3px;
+    }
+    .toast {
+        bottom: 28px;
+    }
+    .acct-menu {
+        top: 72px;
+        right: max(24px, calc((100vw - 1180px) / 2 + 8px));
+    }
+    :root {
+        --maxw: 1180px;
+    }
+    .hero {
+        padding-top: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 20px;
+    }
+    .tabbar {
+        top: 13px;
+        bottom: auto;
+        width: auto;
+        padding: 5px;
+        border-radius: var(--r-pill);
+        box-shadow: var(--sh-md);
+    }
+    .tabbar button {
+        flex: 0 0 auto;
+        flex-direction: row;
+        gap: 7px;
+        min-height: 40px;
+        padding: 6px 18px;
+        font-size: var(--fs-sm);
+        border-radius: var(--r-pill);
+    }
+    .tabbar button .i {
+        width: 18px;
+        height: 18px;
+    }
+    body {
+        padding-bottom: 40px;
+    }
+    .tab-panel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+    }
+    .tab-panel > * {
+        margin-bottom: 0 !important;
+        min-width: 0;
+    }
+    .tab-panel > .wide {
+        grid-column: 1 / -1;
+    }
+    .lb-table {
+        font-size: var(--fs-md);
+    }
+    .user-chip {
+        max-width: 220px;
+    }
+}
+@media (min-width: 1100px) and (max-width: 1280px) and (min-height: 521px) {
+    .brand-text p {
+        display: none;
+    }
+}
+@media (hover: hover) {
+    .card {
+        transition: box-shadow .2s;
+    }
+    .tabbar button:not(.active):hover {
+        color: var(--text);
+        background: var(--field);
+    }
+    .user-chip:hover, .icon-btn:hover {
+        background: var(--hdr-glass-2);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .skel, .sync-bar::after { animation: none; }
+    *, *::before, *::after {
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+    }
+}
+
+.empty .empty-title {
+    display: block;
+    color: var(--text);
+    font-size: var(--fs-base);
+}
+.wk-pts {
+    font-weight: 700;
+}
+
+
+.icon-btn:hover, .user-chip:hover, .user-chip[aria-expanded="true"] { background: var(--hdr-glass); }
+.icon-btn:active, .user-chip:active { background: var(--hdr-glass-2); }

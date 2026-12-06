@@ -13,11 +13,14 @@
 //
 // Every POST is also diffed against what is already stored and the result is
 // appended to the audit log — read back with GET /api/data?audit=1. Doing it
-// here rather than in the client means no change can skip the log.
+// here rather than in the client means no change can skip the log. The actor
+// is the signed-in Google user's roster name (see lib/auth.js).
 import { put, list, del, get } from '@vercel/blob';
 import {
-    AUDIT_MAX, clipEntries, clipLines, diffRoster, diffWeek, fmtDate, renamePair, summariseWeek, cleanActor
+    AUDIT_MAX, clipEntries, clipLines, diffRoster, diffWeek, fmtDate, renamePair, summariseWeek
 } from '../lib/audit.js';
+import { authConfig, sessionUser } from '../lib/auth.js';
+import { accessStore } from '../lib/access-blob.js';
 
 const ACCESS = 'private';
 const ROSTER_KEY = 'roster.json';
@@ -193,21 +196,15 @@ async function appendAudit(entries, actor) {
     await writeJson(AUDIT_KEY, { entries: log });
 }
 
-function expectedToken() {
-    const user = process.env.AUTH_USER;
-    const pass = process.env.AUTH_PASS;
-    if (!user || !pass) return null;
-    return Buffer.from(user + ':' + pass).toString('base64');
-}
-
 export default async function handler(req, res) {
-    const token = expectedToken();
-    if (!token) {
-        return res.status(500).json({ ok: false, error: 'AUTH_USER / AUTH_PASS not configured' });
-    }
-    if (req.headers['x-auth-token'] !== token) {
-        return res.status(401).json({ ok: false, error: 'unauthorized' });
-    }
+    const { error } = authConfig();
+    if (error) return res.status(500).json({ ok: false, error });
+    // Signed in with Google and still on the allowlist. The History records
+    // this person's roster name — not anything the client claims.
+    let user = null;
+    try { user = await sessionUser(req, accessStore); }
+    catch (e) { return res.status(500).json({ ok: false, error: e.message }); }
+    if (!user) return res.status(401).json({ ok: false, error: 'unauthorized' });
 
     try {
         if (req.method === 'GET') {
@@ -227,7 +224,7 @@ export default async function handler(req, res) {
             if (!data || typeof data !== 'object') {
                 return res.status(400).json({ ok: false, error: 'invalid body' });
             }
-            await saveAll(data, cleanActor(req.headers['x-actor']));
+            await saveAll(data, user.name);
             return res.status(200).json({ ok: true, savedAt: new Date().toISOString() });
         }
 
